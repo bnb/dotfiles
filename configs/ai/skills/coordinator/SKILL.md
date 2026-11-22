@@ -13,7 +13,7 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 2. **census.** run `coord census` (below) and `ListAgents`. map sessions by session id, since names change on resume, and check whether a successor already picked up a dead session's work before you assign it again. if another coordinator is running, agree with it who owns what before you act.
 3. **ledger.** open or create `~/.claude/coordinator/<yyyy-mm-dd>-<slug>.md`. read it first, write to it as you go: owners, holds (actions an owner has prepared but won't take until I approve them in its own session), head SHAs, what I've already been shown, and a "next run: diff against this" line. job tmp dirs and scratchpads vanish, and runs get cut off by usage limits, so nothing that matters lives only there.
 4. **watchers.** arm the Monitors and idle subscriptions (an empty SendMessage with `notify_when_idle`) you need. on every resume, re-arm them first: a restarted coordinator with no watchers looks idle while nothing moves.
-5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished". they combine: landing while I'm away uses both.
+5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished", [mega-prs.md](references/mega-prs.md) whenever a branch bundles many issues (the lessons file and the pre-open grill review). they combine: landing while I'm away uses both.
 
 ## owners
 
