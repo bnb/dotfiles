@@ -57,4 +57,4 @@ when the work is done, or I ask whether this session still needs to exist: hand 
 `coord` is this skill's CLI ([coord/](coord/README.md)). if it's missing or older than its source, `cargo install --locked --path <this skill's dir>/coord`.
 
 - `coord census [--since 24h] [--exclude <path>]... [--json]`: every session on this machine: alive or not, status, repo and branch, dirty and unpushed counts, age, and its last prompt and reply. add `--projects-dir` for clauth profiles' transcript dirs.
-- `coord merge-plan --repo <path> [--base <ref>] <label=ref | ref | worktree>...`: each head against base, every conflicting pair, hot files, and a simulated merge chain in a suggested order. nothing touches a ref or a worktree.
+- `coord merge-plan --repo <path> [--base <ref>] <ref | worktree | label=ref | label=worktree>...`: each head against base, every conflicting pair, hot files, and a simulated merge chain in a suggested order. nothing touches a ref or a worktree.

@@ -19,7 +19,7 @@ pub struct Head {
     pub dirty: bool,
 }
 
-/// Resolves `arg`: a worktree directory, `label=ref`, or a plain ref.
+/// Resolves `arg`: a worktree directory or a ref, either one optionally as `label=...`.
 pub fn resolve(repo: &Git, arg: &str) -> Result<Head> {
     if Path::new(arg).is_dir() {
         return worktree(repo, arg);
@@ -28,6 +28,9 @@ pub fn resolve(repo: &Git, arg: &str) -> Result<Head> {
         Some((label, rev)) if !label.is_empty() => (label, rev),
         _ => (arg, arg),
     };
+    if Path::new(rev).is_dir() {
+        return Ok(Head { label: label.to_owned(), ..worktree(repo, rev)? });
+    }
     Ok(Head { label: label.to_owned(), reference: rev.to_owned(), sha: repo.commit_id(rev)?, dirty: false })
 }
 
