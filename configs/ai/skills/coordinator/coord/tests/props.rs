@@ -640,24 +640,36 @@ fn merge_plan_matches_the_model(tc: TestCase) {
     let mut dirty = Vec::new();
     let mut worktrees = Vec::new();
     for i in 0..count {
-        let form = tc.draw(gs::sampled_from(vec!["ref", "label", "worktree", "dirty worktree"]));
+        let form = tc.draw(gs::sampled_from(vec![
+            "ref",
+            "label",
+            "worktree",
+            "dirty worktree",
+            "labelled worktree",
+            "labelled dirty worktree",
+        ]));
         let branch = format!("h{i}");
+        let is_dirty = form.contains("dirty");
         let (arg, label) = match form {
             "ref" => (branch.clone(), branch.clone()),
             "label" => (format!("#{i}={branch}"), format!("#{i}")),
             _ => {
                 let wt = tmp.path().join(format!("wt{i}"));
                 git(&repo, &["worktree", "add", "-q", &wt.display().to_string(), &branch]);
-                if form == "dirty worktree" {
+                if is_dirty {
                     fs::write(wt.join(format!("own{i}.txt")), "changed\n").expect("dirty the worktree");
                 }
                 worktrees.push(wt.clone());
-                (wt.display().to_string(), branch.clone())
+                if form.starts_with("labelled") {
+                    (format!("#{i}={}", wt.display()), format!("#{i}"))
+                } else {
+                    (wt.display().to_string(), branch.clone())
+                }
             }
         };
         args.push(arg);
         labels.push(label);
-        dirty.push(form == "dirty worktree");
+        dirty.push(is_dirty);
     }
     let order_mode = tc.draw(gs::sampled_from(vec!["auto", "given"]));
     let repo_arg = repo.display().to_string();

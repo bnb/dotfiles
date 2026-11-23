@@ -23,7 +23,7 @@ it only reads, and from:
 
 ## `coord merge-plan`
 
-plans a landing order for parallel branches without touching a ref, the index, or a worktree. each head is a ref, `label=ref`, or a worktree directory (its uncommitted tracked changes get snapshotted with `git stash create`, which writes a commit but no ref). the base defaults to `origin/HEAD`, else `origin/main`.
+plans a landing order for parallel branches without touching a ref, the index, or a worktree. each head is a ref or a worktree directory, optionally labelled as `label=ref` or `label=dir` (a worktree's uncommitted tracked changes get snapshotted with `git stash create`, which writes a commit but no ref). the base defaults to `origin/HEAD`, else `origin/main`.
 
 everything runs through `git merge-tree --write-tree`, so it needs git 2.38 or newer. it reports:
 

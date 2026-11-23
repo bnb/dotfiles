@@ -53,7 +53,7 @@ pub struct MergePlanArgs {
     /// Print the plan as JSON.
     #[arg(long)]
     pub json: bool,
-    /// Each one a ref, `label=ref` (like `#123=origin/fix`), or a worktree directory.
+    /// Each one a ref or a worktree directory, optionally labelled: `label=ref` (like `#123=origin/fix`) or `label=dir`.
     #[arg(required = true)]
     pub heads: Vec<String>,
 }
