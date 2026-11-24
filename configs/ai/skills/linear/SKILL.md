@@ -32,7 +32,7 @@ don't set In Progress, In Review or Done by hand: the linked pull request or `bn
 
 - **findings on an issue you worked on**: a new top-level comment (`save_comment` with `issueId`, no `parentId`). it stays in Linear. never reply in the thread whose first comment is from "GitHub" ("This comment thread is synced to a corresponding GitHub issue"): replies there are posted on the GitHub issue. I copy over what should be public.
 - **an issue for work you're starting**, as in issues first above: a new issue with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
-- **a problem you found that isn't your task**: a new issue in Triage (`save_issue`, team `LOC`, no status) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) and a `relatedTo` link to the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
+- **a problem you found that isn't your task**: a new issue in Triage (`save_issue`, team `LOC`, `state: "Triage"`; with no status the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) and a `relatedTo` link to the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
 - **a sweep batch's report**: a document on the `Backlog sweep` project (`save_document`), titled with the branch name. the coordinator posts one project status update (`save_status_update`) when the sweep ends.
 
 anything else waits for me: priority, estimate, project, assignee, labels on an existing issue, closing, cancelling, marking duplicates, and deleting. put those in your report as proposals.
