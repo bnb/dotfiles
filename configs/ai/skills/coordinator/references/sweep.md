@@ -1,6 +1,6 @@
 # sweep
 
-"what's unfinished", "what sessions did I do this week that have uncompleted work", or a scheduled routine that asks the same. the answer is a list I can act on item by item, each checked against what's actually on disk and on the forge.
+"what's unfinished", "what sessions did I do this week that have uncompleted work", or a scheduled routine that asks the same. the answer is a list I can act on item by item, each checked against what's on disk and on the forge.
 
 ## find the sessions
 

@@ -14,5 +14,5 @@ description: My conventions for Rust code (cargo-nextest, clippy, rustc_hash, In
 
 every worktree builds its own `target/`, and they reach 10 to 100G. build artifacts are cheap to rebuild, so be aggressive:
 
-- never point worktrees of the same repo at one shared `CARGO_TARGET_DIR`. cargo fingerprints workspace crates by their path inside the workspace, so one worktree's build quietly reuses another's crates, and tests pass or fail on stale code.
+- never point worktrees of the same repo at one shared `CARGO_TARGET_DIR`. cargo fingerprints workspace crates by their path inside the workspace, so one worktree's build reuses another's crates without any warning, and tests pass or fail on stale code.
 - when disk runs low, run repo-cleanup on each repo.
