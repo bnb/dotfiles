@@ -7,6 +7,8 @@ description: My rules for building and checking user interfaces (web apps, Elect
 
 - polished and cohesive, in the app's existing design language. new things look native, never hacked in, and match neighboring elements' size and height exactly.
 - check UI at phone, narrow-panel, and wide widths and while scrolling, in dev and a production build, and show me before and after screenshots.
+- for CSS changes and element swaps, measure instead of eyeballing: record the affected elements' `getBoundingClientRect()` and computed `display`, `gap`, `margin`, `padding` and `line-height` before and after (chrome-devtools or Playwright), and report the numbers.
+- in Svelte projects, run the Svelte plugin's `svelte-autofixer` on every `.svelte` and `.svelte.ts` file you edit, and look up Svelte 5 and SvelteKit APIs in its docs tool before guessing.
 - no flashes, jumps, or jitter. load saved preferences (theme, settings, auth state) before first paint, and keep layout stable as loaders come and go.
 - never block a page on data. render static parts immediately, ghost only dynamic data, and show each result (counts included) as it resolves. startup should feel instant, about 200ms.
 - design every state (loading, empty, error), each with a Storybook story, mobile too. errors look like an expected part of the app and offer the next step.
