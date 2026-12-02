@@ -14,6 +14,7 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 3. **ledger.** open or create `~/.claude/coordinator/<yyyy-mm-dd>-<slug>.md`. read it first, write to it as you go: owners, holds (actions an owner has prepared but won't take until I approve them in its own session), head SHAs, what I've already been shown, and a "next run: diff against this" line. job tmp dirs and scratchpads vanish, and runs get cut off by usage limits, so nothing that matters lives only there.
 4. **watchers.** arm the Monitors and idle subscriptions (an empty SendMessage with `notify_when_idle`) you need. on every resume, re-arm them first: a restarted coordinator with no watchers looks idle while nothing moves.
 5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished", [mega-prs.md](references/mega-prs.md) whenever a branch bundles many issues (the lessons file and the pre-open grill review). they combine: landing while I'm away uses both.
+6. **heartbeat and pages.** at least every 25 minutes, `echo '<display name> [<8-char id>]' > ~/.claude/coordinator/heartbeat`. the stall notifier (`~/.claude/coordinator/2026-11-08-away/stall-notify.sh`) pages me when that file is 30 minutes old. inbox lines with `"page": true` come from the notifier: send each one to me with PushNotification right away, overnight too. it already limits itself to a start, an hourly reminder and a clear.
 
 ## owners
 
@@ -50,7 +51,7 @@ other sessions' "fixed", "pushed", tallies, exit codes, and "1Password is waitin
 
 ## winding down
 
-when the work is done, or I ask whether this session still needs to exist: hand merging and ownership back to the owners with the order and rules, write the final ledger, run repo-cleanup in each repo where you made worktrees, stop your own watchers and processes, and say "none of my processes are left" only once that's true.
+when the work is done, or I ask whether this session still needs to exist: hand merging and ownership back to the owners with the order and rules, write the final ledger, run repo-cleanup in each repo where you made worktrees, stop your own watchers and processes, remove `~/.claude/coordinator/heartbeat`, and say "none of my processes are left" only once that's true.
 
 ## coord
 

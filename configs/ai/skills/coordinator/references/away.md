@@ -23,7 +23,7 @@ one message per session, with its own pending questions answered where you can:
 - main keeps moving. every 30 minutes or so, `git merge-tree` each staged head against `origin/main` and tell the owner only about real conflicts.
 - a stalled session gets resumed with one message naming its last step and its disk state, not replaced by a new one. after API or auth outages, check every worker, since they tend to stop together.
 - keep the machine usable: disk, memory, and load (see SKILL.md). size waves of work by what's free.
-- no push notifications while I'm asleep. blocks wait for the morning report. a short walk away still gets the one-hour notification.
+- no push notifications while I'm asleep, except the stall notifier's pages (`"page": true` inbox lines). other blocks wait for the morning report. a short walk away still gets the one-hour notification.
 
 ## the morning report
 
