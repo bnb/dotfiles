@@ -282,6 +282,8 @@ main_macos() {
 
   run_clauth_daemon || true
 
+  link_dotfile configs/rex/init.lua "$HOME/.config/rex/init.lua" || true
+
   # shellcheck source=setup/television.sh
   . "$DOTFILES_DIR/setup/television.sh"
 }

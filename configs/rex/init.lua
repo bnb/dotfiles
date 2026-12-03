@@ -1,0 +1,5 @@
+-- Rex's config. setup/macos.sh links it to ~/.config/rex/init.lua.
+--
+-- empty on purpose: Rex's own key bindings are the ones I use, cmd+k
+-- opening the session picker included. add rex.bind / rex.unbind lines
+-- here when one needs to change.
