@@ -134,33 +134,32 @@ __personal_edit() {
   fi
 }
 
-# open a directory (the current one by default) in Ghostty.
+# open a directory (the current one by default) in my terminal: Rex on macOS,
+# Ghostty elsewhere, since Rex is a Mac app.
 #
-# on macOS this goes through `open -a` rather than the ghostty binary: launching
-# that directly starts a second, separate Ghostty app, while `open` hands the
-# directory to the one already running, which opens it per
-# macos-dock-drop-behavior (a new tab, unless that's been changed)
-__personal_ghostty() {
-  local __personal_ghostty_dir="${1:-$PWD}"
+# on macOS this goes through `open -a`, which hands the directory to the Rex
+# that's already running instead of starting another one
+__personal_terminal() {
+  local __personal_terminal_dir="${1:-$PWD}"
 
-  if [ ! -d "$__personal_ghostty_dir" ]
+  if [ ! -d "$__personal_terminal_dir" ]
   then
-    print -u2 "g: $__personal_ghostty_dir isn't a directory"
+    print -u2 "g: $__personal_terminal_dir isn't a directory"
     return 1
   fi
 
   # :A makes it absolute, so a relative path still means the same place to a
   # process that doesn't share this shell's working directory
-  __personal_ghostty_dir="${__personal_ghostty_dir:A}"
+  __personal_terminal_dir="${__personal_terminal_dir:A}"
 
   if [[ "$OSTYPE" == darwin* ]]
   then
-    open -a Ghostty "$__personal_ghostty_dir"
+    open -a Rex "$__personal_terminal_dir"
   elif (( $+commands[ghostty] ))
   then
     # &! backgrounds and disowns, so the new window doesn't hold this shell
     # hostage or die with it
-    ghostty --working-directory="$__personal_ghostty_dir" > /dev/null 2>&1 &!
+    ghostty --working-directory="$__personal_terminal_dir" > /dev/null 2>&1 &!
   else
     print -u2 "g: ghostty isn't installed"
     return 1
@@ -222,7 +221,7 @@ alias marvin="__personal_marvin" # open MARVIN, my chief of staff (personal by d
 alias r="__personal_edit -r" # open the passed path in the current VS Code Insiders window, replacing the current contents
 alias a="__personal_edit -a" # open the passed path in the current VS Code Insiders workspace
 alias o="__personal_edit -n" # open the passed path in a new VS Code Insiders window
-alias g="__personal_ghostty" # open the passed directory (or the current one) in Ghostty
+alias g="__personal_terminal" # open the passed directory (or the current one) in Rex
 alias i="__personal_init_project" # init new project files that can't be init'd by an init command
 alias u="update:dotfiles && update:brew"
 
