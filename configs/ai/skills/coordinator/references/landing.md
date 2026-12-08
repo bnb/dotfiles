@@ -34,6 +34,7 @@ send each owner its position, what it conflicts with, and when to push. briefs t
 - tell the next owner. recheck owners' new heads against main, since a push built on an old base can bring back a fixed bug.
 - watch main's CI. two PRs that each passed alone can still turn main red together.
 - merge only after a run that actually ran the tests. a skipped or draft run doesn't count.
+- when a PR won't merge, run `coord why <n> -R <owner/repo> --repo-dir <clone>` before reading anything else. it checks the stale-approval, stuck-run, stale-merge-ref and stacked-base traps in one query. to hear when main moving makes a PR conflict, keep `coord why --watch <clone> <n>...` running and Monitor its `pr-<n>.jsonl` (GitHub sends no event for that).
 
 ## CI capacity
 

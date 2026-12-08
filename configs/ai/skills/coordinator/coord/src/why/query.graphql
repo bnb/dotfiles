@@ -1,0 +1,54 @@
+# Everything `coord why` reads about one PR, in one request.
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    nameWithOwner
+    defaultBranchRef { name }
+    pullRequest(number: $number) {
+      number
+      title
+      url
+      state
+      isDraft
+      isMergeQueueEnabled
+      baseRefName
+      headRefOid
+      mergeable
+      mergeStateStatus
+      reviewDecision
+      # merge_commit_sha; its first parent is the base tip GitHub built it on.
+      potentialMergeCommit { oid parents(first: 1) { nodes { oid } } }
+      baseRef {
+        target { oid }
+        # The open PR whose head is this base, for a stacked PR.
+        associatedPullRequests(states: OPEN, first: 1) { nodes { number } }
+        rules(first: 100) {
+          nodes {
+            type
+            parameters {
+              ... on RequiredStatusChecksParameters { requiredStatusChecks { context } }
+            }
+          }
+        }
+      }
+      reviews(states: APPROVED, last: 1) { nodes { author { login } commit { oid } } }
+      mergeQueueEntry { state position }
+      commits(last: 1) {
+        nodes {
+          commit {
+            checkSuites(first: 100) {
+              nodes { status conclusion workflowRun { url workflow { name resourcePath } } }
+            }
+            statusCheckRollup {
+              contexts(first: 100) {
+                nodes {
+                  ... on CheckRun { name status conclusion }
+                  ... on StatusContext { context state }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

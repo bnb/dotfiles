@@ -1,0 +1,152 @@
+{
+  "data": {
+    "repository": {
+      "nameWithOwner": "cutenode/localnetwork",
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "pullRequest": {
+        "number": 911,
+        "title": "docs(locallibrary): say how to replace a built-in plugin, starting with atmosphere",
+        "url": "https://github.com/cutenode/localnetwork/pull/911",
+        "state": "OPEN",
+        "isDraft": false,
+        "isMergeQueueEnabled": false,
+        "baseRefName": "bnb/loclib-v010-R",
+        "headRefOid": "c7dee5a244d505027d605a5181875863d64791a0",
+        "mergeable": "MERGEABLE",
+        "mergeStateStatus": "UNSTABLE",
+        "reviewDecision": "APPROVED",
+        "potentialMergeCommit": {
+          "oid": "360f06316dd1cd08ccfc79ac5e20bab04ea1b8db",
+          "parents": {
+            "nodes": [
+              {
+                "oid": "d4c28bc27727ae6f50fe26c51d7e1b4b1ac20174"
+              }
+            ]
+          }
+        },
+        "baseRef": {
+          "target": {
+            "oid": "d4c28bc27727ae6f50fe26c51d7e1b4b1ac20174"
+          },
+          "associatedPullRequests": {
+            "nodes": [
+              {
+                "number": 870
+              }
+            ]
+          },
+          "rules": {
+            "nodes": []
+          }
+        },
+        "reviews": {
+          "nodes": [
+            {
+              "author": {
+                "login": "bnb"
+              },
+              "commit": {
+                "oid": "c7dee5a244d505027d605a5181875863d64791a0"
+              }
+            }
+          ]
+        },
+        "mergeQueueEntry": null,
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "checkSuites": {
+                  "nodes": [
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015849455",
+                        "workflow": {
+                          "name": "PR issue",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-issue.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015849545",
+                        "workflow": {
+                          "name": "PR labels",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-labels.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "CANCELLED",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015849636",
+                        "workflow": {
+                          "name": "CI",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/ci.yml"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "statusCheckRollup": {
+                  "contexts": {
+                    "nodes": [
+                      {
+                        "name": "changes",
+                        "status": "COMPLETED",
+                        "conclusion": "CANCELLED"
+                      },
+                      {
+                        "name": "issue",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "label",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "PR issue passed",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "Socket Security: Project Report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Pull Request Alerts",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

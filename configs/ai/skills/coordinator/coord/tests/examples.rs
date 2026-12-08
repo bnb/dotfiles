@@ -3,11 +3,13 @@
 mod support;
 
 use std::fs;
+use std::io::Write;
 
 use coord::census::transcript;
 use jiff::{SignedDuration, Timestamp};
+use serde_json::Value;
 use serde_json::json;
-use support::{commit, coord, git, init_repo, stderr, stdout};
+use support::{Remote, Watching, commit, conflict_events, coord, fake_gh, fixture, git, init_repo, stderr, stdout};
 
 #[test]
 fn merge_plan_report_for_three_branches_two_conflicting() {
@@ -110,4 +112,110 @@ fn queued_human_message_counts_as_the_last_prompt() {
     let tail = transcript::parse_lines(format!("{earlier}\n{line}\n").as_bytes());
     assert_eq!(tail.last_user_prompt.as_deref(), Some("remove my personal chores completely"));
     assert_eq!(tail.last_timestamp, Some("2026-10-30T22:25:13.024Z".parse().expect("timestamp")));
+}
+
+/// Runs `coord why` with `answer` as what gh prints, from a directory that isn't a clone.
+fn why(answer: &Value, args: &[&str]) -> std::process::Output {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let path = fake_gh(tmp.path(), &answer.to_string(), 0);
+    let dir = tmp.path().display().to_string();
+    let mut cli = vec!["why", "--repo-dir", &dir];
+    cli.extend(args);
+    coord(&cli, &[("PATH", &path)])
+}
+
+#[test]
+fn why_a_dirty_stacked_pr_is_blocked() {
+    let output = why(&fixture("localnetwork-875"), &["875", "-R", "cutenode/localnetwork"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let expected = "\
+cutenode/localnetwork#875 blocked, 4 blockers: refactor(web): drop the project migration plan
+  merge state: DIRTY, CONFLICTING: the owner merges bnb/loc-287-djs-venue-claim-hidden in
+  approval: no approval (REVIEW_REQUIRED)
+  ci: CI concluded CANCELLED on 3f08328: https://github.com/cutenode/localnetwork/actions/runs/47978912836
+  base: stacked on bnb/loc-287-djs-venue-claim-hidden (#874), not main
+  local: skipped, the clone lacks ee77e9c and 3f08328 (git fetch origin bnb/loc-287-djs-venue-claim-hidden pull/875/head)
+";
+    assert_eq!(stdout(&output), expected);
+}
+
+/// Its required checks read SKIPPED, which GitHub lets through; the CI run itself passed.
+#[test]
+fn why_a_queued_pr_shows_its_place() {
+    let output = why(&fixture("localnetwork-842-queued"), &["842", "-R", "cutenode/localnetwork"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let expected = "\
+cutenode/localnetwork#842 queued at position 1 (AWAITING_CHECKS): feat(loclib-model): one track identity key, with its TypeScript copy
+  local: skipped, the clone lacks 3102c21 and eed4e82 (git fetch origin main pull/842/head)
+";
+    assert_eq!(stdout(&output), expected);
+}
+
+/// tsdocrs #22 between its rebase (09:30Z) and re-approval (15:47Z) on 2026-12-08: GitHub said
+/// APPROVED and CLEAN, but the approval was on 4b7a97a, the head before the force push. The rest
+/// is the recorded answer from after it merged.
+#[test]
+fn why_an_approval_on_a_pre_rebase_head_needs_another() {
+    let mut answer = fixture("tsdocrs-22");
+    let pr = &mut answer["data"]["repository"]["pullRequest"];
+    pr["state"] = "OPEN".into();
+    pr["mergeable"] = "MERGEABLE".into();
+    pr["mergeStateStatus"] = "CLEAN".into();
+    pr["reviews"]["nodes"][0]["commit"]["oid"] = "4b7a97a6093fd0f97f1d9ecf0c46642ed491da01".into();
+    let output = why(&answer, &["22", "-R", "cutenode/tsdocrs"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let expected = "\
+cutenode/tsdocrs#22 blocked, 1 blocker: chore(deps-dev): bump oxfmt from 0.77.0 to 0.81.0
+  approval: approved on 4b7a97a by bnb, but the head is 120f434: needs re-approval
+  local: skipped, the clone lacks 688ecfc and 120f434 (git fetch origin main pull/22/head)
+";
+    assert_eq!(stdout(&output), expected);
+}
+
+#[test]
+fn why_a_merged_pr_says_so_and_nothing_else() {
+    let output = why(&fixture("localnetwork-842"), &["842", "-R", "cutenode/localnetwork"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "cutenode/localnetwork#842 merged: feat(loclib-model): one track identity key, with its TypeScript copy\n"
+    );
+}
+
+/// Main moving onto a PR's file makes it conflict: the watcher logs each check and appends a
+/// `conflict` event only when a PR's state changes, then exits 0 on SIGTERM.
+#[test]
+fn watch_records_a_pr_that_main_made_conflict() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let remote = Remote::new(tmp.path(), &[("a.txt", "base\n"), ("b.txt", "base\n")]);
+    remote.open_pr(1, &[("a.txt", "pr 1\n")]);
+    remote.open_pr(2, &[("b.txt", "pr 2\n")]);
+    let events = tmp.path().join("events");
+    let clone = remote.clone.display().to_string();
+    let events_arg = events.display().to_string();
+    let args = ["why", "--watch", &clone, "-R", "test/demo", "--events-dir", &events_arg, "1", "2"];
+    let mut watching = Watching::spawn(&args, &[]);
+
+    let base = git(&remote.work, &["rev-parse", "--short=7", "main"]);
+    assert_eq!(watching.next_line(), format!("main {base}: #1 clean (recorded), #2 clean (recorded)"));
+    let tip = remote.move_main("main edits b", &[("b.txt", "main\n")]);
+    let log = events.join("demo/branch-main.jsonl");
+    // A line for the main commit already checked changes nothing, even with a poll to itself.
+    let full_base = git(&remote.work, &["rev-parse", "main~1"]);
+    fs::write(&log, format!("{{\"event\":\"workflow_run\",\"sha\":\"{full_base}\"}}\n")).expect("a repeat");
+    std::thread::sleep(std::time::Duration::from_millis(1_200));
+    let line = format!("{{\"event\":\"workflow_run\",\"action\":\"requested\",\"prs\":[],\"sha\":\"{tip}\"}}\n");
+    fs::OpenOptions::new()
+        .append(true)
+        .open(&log)
+        .and_then(|mut file| file.write_all(line.as_bytes()))
+        .expect("main's event");
+    assert_eq!(watching.next_line(), format!("main {}: #1 clean, #2 conflicting (recorded)", &tip[..7]));
+
+    let (code, rest) = watching.stop();
+    assert_eq!(code, Some(0));
+    assert!(rest.is_empty(), "{rest:?}");
+    assert_eq!(conflict_events(&events.join("demo/pr-1.jsonl")), [("clean".to_owned(), vec![])]);
+    let pr2 = conflict_events(&events.join("demo/pr-2.jsonl"));
+    assert_eq!(pr2, [("clean".to_owned(), vec![]), ("conflicting".to_owned(), vec!["b.txt".to_owned()])]);
 }
