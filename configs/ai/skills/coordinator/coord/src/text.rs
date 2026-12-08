@@ -48,3 +48,8 @@ pub fn columns(rows: &[Vec<String>]) -> String {
     }
     out
 }
+
+/// A commit id cut to the seven characters git shows.
+pub fn short_sha(sha: &str) -> &str {
+    sha.get(..7).unwrap_or(sha)
+}

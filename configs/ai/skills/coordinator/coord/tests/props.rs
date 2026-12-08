@@ -1,7 +1,9 @@
-//! Properties of coord: the text helpers, the landing order, transcript reading, and both
-//! commands end to end against temp dirs and isolated git repos.
+//! Properties of coord: the text helpers, the landing order, transcript reading, and every
+//! command end to end against temp dirs and isolated git repos.
 
 mod support;
+#[path = "props/why.rs"]
+mod why;
 
 use std::convert::Infallible;
 use std::fs;
@@ -14,7 +16,7 @@ use coord::cli::parse_since;
 use coord::merge_plan::order;
 use coord::text::{columns, format_age, one_line};
 use hegel::generators as gs;
-use hegel::{Generator, TestCase};
+use hegel::{Generator, HealthCheck, TestCase};
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
 use support::{commit, coord, coord_json, git, init_repo, stderr, stdout};
@@ -597,7 +599,8 @@ fn repo_state(repo: &Path, worktrees: &[PathBuf]) -> Vec<String> {
 /// Heads that edit the same line of the same file conflict. merge-plan reports exactly those
 /// conflicts against the base and between pairs, and chains heads so each one that lands
 /// shares no file with the base's changes or an earlier lander, all without touching a ref.
-#[hegel::test(test_cases = 15)]
+/// Making each input runs git, and the why properties compete for the CPU, so drawing is slow by design.
+#[hegel::test(test_cases = 15, suppress_health_check = [HealthCheck::TooSlow])]
 fn merge_plan_matches_the_model(tc: TestCase) {
     let tmp = tempfile::tempdir().expect("tempdir");
     let repo = tmp.path().join("repo");

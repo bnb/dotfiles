@@ -1,0 +1,416 @@
+{
+  "data": {
+    "repository": {
+      "nameWithOwner": "cutenode/localnetwork",
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "pullRequest": {
+        "number": 842,
+        "title": "feat(loclib-model): one track identity key, with its TypeScript copy",
+        "url": "https://github.com/cutenode/localnetwork/pull/842",
+        "state": "OPEN",
+        "isDraft": false,
+        "isMergeQueueEnabled": true,
+        "baseRefName": "main",
+        "headRefOid": "eed4e8257b953ed6ee5e73702e814bcae30d0554",
+        "mergeable": "UNKNOWN",
+        "mergeStateStatus": "UNKNOWN",
+        "reviewDecision": "APPROVED",
+        "potentialMergeCommit": null,
+        "baseRef": {
+          "target": {
+            "oid": "3102c2164c4fcf35f8a083edadf9d5841dbf8356"
+          },
+          "associatedPullRequests": {
+            "nodes": []
+          },
+          "rules": {
+            "nodes": [
+              {
+                "type": "MERGE_QUEUE",
+                "parameters": {}
+              },
+              {
+                "type": "REQUIRED_STATUS_CHECKS",
+                "parameters": {
+                  "requiredStatusChecks": [
+                    {
+                      "context": "CI passed"
+                    },
+                    {
+                      "context": "PR issue passed"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PULL_REQUEST",
+                "parameters": {}
+              },
+              {
+                "type": "CODE_SCANNING",
+                "parameters": {}
+              },
+              {
+                "type": "NON_FAST_FORWARD",
+                "parameters": null
+              },
+              {
+                "type": "DELETION",
+                "parameters": null
+              }
+            ]
+          }
+        },
+        "reviews": {
+          "nodes": [
+            {
+              "author": {
+                "login": "bnb"
+              },
+              "commit": {
+                "oid": "eed4e8257b953ed6ee5e73702e814bcae30d0554"
+              }
+            }
+          ]
+        },
+        "mergeQueueEntry": {
+          "state": "AWAITING_CHECKS",
+          "position": 1
+        },
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "checkSuites": {
+                  "nodes": [
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015882874",
+                        "workflow": {
+                          "name": "PR labels",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-labels.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015883432",
+                        "workflow": {
+                          "name": "PR issue",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-issue.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48015883146",
+                        "workflow": {
+                          "name": "CI",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/ci.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    }
+                  ]
+                },
+                "statusCheckRollup": {
+                  "contexts": {
+                    "nodes": [
+                      {
+                        "name": "changes",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "issue",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "label",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "PR issue passed",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "locallibrary / lint",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / clippy (Windows, cross)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / build",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / release-budgets (${{ matrix.part }})",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "locallibrary / fuzz-targets",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / other-os",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "locallibrary / msrv",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / deny",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / semver",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / test (1)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / test (2)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / test (3)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / budgets",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / Hegel coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / fuzz",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "locallibrary / fuzz-coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "locallibrary / coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary / Coverage report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Format, lint, types, unit tests, stories, build",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / HappyView project",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / HappyView deploy",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "web / Integration (real spaces PDS) + coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / End-to-end (Playwright, chromium)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / End-to-end (Playwright, android)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Lighthouse",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Docker image",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Fuzz corpus replay",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Coverage and size report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "localtoolbox / Format, lint, types, tests with coverage, build",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "localtoolbox / Coverage and size report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "atstore / Format, lint, types, tests with coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "mix-report / fixture",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "npm-advisories / audit",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "workflow-lint / lint",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / policy",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / knip",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / lexicons",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / diagrams",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / bombadil",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / text",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / commits",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "dependency-review / Dependency review",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "codeql / Analyze (actions)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "codeql / Analyze (javascript-typescript)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "codeql / Analyze (rust)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "CI passed",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "CodeQL",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Project Report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Pull Request Alerts",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

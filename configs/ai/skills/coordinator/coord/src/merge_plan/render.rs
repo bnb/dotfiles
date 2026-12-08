@@ -2,10 +2,10 @@
 
 use super::Plan;
 use crate::cli::Order;
-use crate::text::columns;
+use crate::text::{columns, short_sha};
 
 pub fn plan(plan: &Plan) -> String {
-    let mut out = format!("base {} {}\n\nheads\n", plan.base.reference, short(&plan.base.sha));
+    let mut out = format!("base {} {}\n\nheads\n", plan.base.reference, short_sha(&plan.base.sha));
     let rows: Vec<Vec<String>> = plan
         .heads
         .iter()
@@ -17,7 +17,12 @@ pub fn plan(plan: &Plan) -> String {
                 format!("conflicts: {}", report.vs_base.conflicts.join(", "))
             };
             let dirty = if head.dirty { " (dirty)" } else { "" };
-            vec![format!("  {}", head.label), head.reference.clone(), format!("{}{dirty}", short(&head.sha)), vs_base]
+            vec![
+                format!("  {}", head.label),
+                head.reference.clone(),
+                format!("{}{dirty}", short_sha(&head.sha)),
+                vs_base,
+            ]
         })
         .collect();
     out.push_str(&columns(&rows));
@@ -55,8 +60,4 @@ pub fn plan(plan: &Plan) -> String {
         ));
     }
     out
-}
-
-fn short(sha: &str) -> &str {
-    sha.get(..7).unwrap_or(sha)
 }

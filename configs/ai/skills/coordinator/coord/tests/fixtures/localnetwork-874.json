@@ -1,0 +1,313 @@
+{
+  "data": {
+    "repository": {
+      "nameWithOwner": "cutenode/localnetwork",
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "pullRequest": {
+        "number": 874,
+        "title": "fix(web): an approved venue claim joins its owner hidden",
+        "url": "https://github.com/cutenode/localnetwork/pull/874",
+        "state": "OPEN",
+        "isDraft": false,
+        "isMergeQueueEnabled": true,
+        "baseRefName": "main",
+        "headRefOid": "ee77e9c2db1bf171ffa9ef71afdb3bb3a4cbdaa8",
+        "mergeable": "MERGEABLE",
+        "mergeStateStatus": "BLOCKED",
+        "reviewDecision": "REVIEW_REQUIRED",
+        "potentialMergeCommit": {
+          "oid": "f66c3e7e3a2a52aa057771c6ff98b36f2011597f",
+          "parents": {
+            "nodes": [
+              {
+                "oid": "3102c2164c4fcf35f8a083edadf9d5841dbf8356"
+              }
+            ]
+          }
+        },
+        "baseRef": {
+          "target": {
+            "oid": "3102c2164c4fcf35f8a083edadf9d5841dbf8356"
+          },
+          "associatedPullRequests": {
+            "nodes": []
+          },
+          "rules": {
+            "nodes": [
+              {
+                "type": "MERGE_QUEUE",
+                "parameters": {}
+              },
+              {
+                "type": "REQUIRED_STATUS_CHECKS",
+                "parameters": {
+                  "requiredStatusChecks": [
+                    {
+                      "context": "CI passed"
+                    },
+                    {
+                      "context": "PR issue passed"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PULL_REQUEST",
+                "parameters": {}
+              },
+              {
+                "type": "CODE_SCANNING",
+                "parameters": {}
+              },
+              {
+                "type": "NON_FAST_FORWARD",
+                "parameters": null
+              },
+              {
+                "type": "DELETION",
+                "parameters": null
+              }
+            ]
+          }
+        },
+        "reviews": {
+          "nodes": []
+        },
+        "mergeQueueEntry": null,
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "checkSuites": {
+                  "nodes": [
+                    {
+                      "status": "IN_PROGRESS",
+                      "conclusion": null,
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48100423235",
+                        "workflow": {
+                          "name": "PR labels",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-labels.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48100423522",
+                        "workflow": {
+                          "name": "PR issue",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-issue.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "IN_PROGRESS",
+                      "conclusion": null,
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/48100423693",
+                        "workflow": {
+                          "name": "CI",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/ci.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    }
+                  ]
+                },
+                "statusCheckRollup": {
+                  "contexts": {
+                    "nodes": [
+                      {
+                        "name": "changes",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "issue",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "label",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "PR issue passed",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "web / Format, lint, types, unit tests, stories, build",
+                        "status": "IN_PROGRESS",
+                        "conclusion": null
+                      },
+                      {
+                        "name": "web / HappyView project",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / HappyView deploy",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "web / Integration (real spaces PDS) + coverage",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / End-to-end (Playwright, chromium)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / End-to-end (Playwright, android)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Lighthouse",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Docker image",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "web / Fuzz corpus replay",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "localtoolbox",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "atstore",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "mix-report",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "npm-advisories",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "workflow-lint",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "repo-checks / policy",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / knip",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / lexicons",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "repo-checks / diagrams",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / bombadil",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "repo-checks / text",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "repo-checks / commits",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "dependency-review",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "codeql / Analyze (actions)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "codeql / Analyze (javascript-typescript)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "codeql / Analyze (rust)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "CodeQL",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Project Report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Pull Request Alerts",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

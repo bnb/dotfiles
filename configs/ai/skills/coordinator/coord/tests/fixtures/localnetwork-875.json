@@ -1,0 +1,189 @@
+{
+  "data": {
+    "repository": {
+      "nameWithOwner": "cutenode/localnetwork",
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "pullRequest": {
+        "number": 875,
+        "title": "refactor(web): drop the project migration plan",
+        "url": "https://github.com/cutenode/localnetwork/pull/875",
+        "state": "OPEN",
+        "isDraft": false,
+        "isMergeQueueEnabled": true,
+        "baseRefName": "bnb/loc-287-djs-venue-claim-hidden",
+        "headRefOid": "3f083289f7fb199e9ff74806d1215f0a052878a1",
+        "mergeable": "CONFLICTING",
+        "mergeStateStatus": "DIRTY",
+        "reviewDecision": "REVIEW_REQUIRED",
+        "potentialMergeCommit": null,
+        "baseRef": {
+          "target": {
+            "oid": "ee77e9c2db1bf171ffa9ef71afdb3bb3a4cbdaa8"
+          },
+          "associatedPullRequests": {
+            "nodes": [
+              {
+                "number": 874
+              }
+            ]
+          },
+          "rules": {
+            "nodes": []
+          }
+        },
+        "reviews": {
+          "nodes": []
+        },
+        "mergeQueueEntry": null,
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "checkSuites": {
+                  "nodes": [
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/47978912668",
+                        "workflow": {
+                          "name": "PR labels",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-labels.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/47978912720",
+                        "workflow": {
+                          "name": "PR issue",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/pr-issue.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "CANCELLED",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/localnetwork/actions/runs/47978912836",
+                        "workflow": {
+                          "name": "CI",
+                          "resourcePath": "/cutenode/localnetwork/actions/workflows/ci.yml"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "statusCheckRollup": {
+                  "contexts": {
+                    "nodes": [
+                      {
+                        "name": "changes",
+                        "status": "COMPLETED",
+                        "conclusion": "CANCELLED"
+                      },
+                      {
+                        "name": "issue",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "label",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "locallibrary",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "PR issue passed",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "web",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "localtoolbox",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "atstore",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "mix-report",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "npm-advisories",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "workflow-lint",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "repo-checks",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "dependency-review",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "codeql",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "CI passed",
+                        "status": "COMPLETED",
+                        "conclusion": "CANCELLED"
+                      },
+                      {
+                        "name": "Socket Security: Project Report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Pull Request Alerts",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

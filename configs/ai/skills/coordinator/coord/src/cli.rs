@@ -6,7 +6,11 @@ use jiff::{SignedDuration, Span, SpanRelativeTo};
 use serde::Serialize;
 
 #[derive(Debug, Parser)]
-#[command(name = "coord", version, about = "Census and merge planning for parallel Claude Code sessions")]
+#[command(
+    name = "coord",
+    version,
+    about = "Census, merge planning and merge blockers for parallel Claude Code sessions"
+)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Command,
@@ -18,6 +22,8 @@ pub enum Command {
     Census(CensusArgs),
     /// Plan a merge order for parallel branches without touching any ref, index, or worktree.
     MergePlan(MergePlanArgs),
+    /// Why a PR isn't landing: one verdict, then each blocker. --watch records conflicts as main moves.
+    Why(WhyArgs),
 }
 
 #[derive(Debug, clap::Args)]
@@ -56,6 +62,28 @@ pub struct MergePlanArgs {
     /// Each one a ref or a worktree directory, optionally labelled: `label=ref` (like `#123=origin/fix`) or `label=dir`.
     #[arg(required = true)]
     pub heads: Vec<String>,
+}
+
+#[derive(Debug, clap::Args)]
+pub struct WhyArgs {
+    /// The PR number; several with --watch.
+    #[arg(required = true)]
+    pub prs: Vec<u64>,
+    /// The GitHub repo, as owner/repo [default: the clone's origin].
+    #[arg(short = 'R', long)]
+    pub repo: Option<String>,
+    /// A local clone for the conflict check, which runs offline with git merge-tree.
+    #[arg(long, default_value = ".")]
+    pub repo_dir: PathBuf,
+    /// Follow prwatch's main events and record each PR's conflict state changes, for this clone.
+    #[arg(long, value_name = "REPO_DIR", conflicts_with_all = ["repo_dir", "json"])]
+    pub watch: Option<PathBuf>,
+    /// Where prwatch writes events [default: ~/.claude/coordinator/prwatch/events].
+    #[arg(long, requires = "watch")]
+    pub events_dir: Option<PathBuf>,
+    /// Print the report as JSON.
+    #[arg(long)]
+    pub json: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Serialize)]

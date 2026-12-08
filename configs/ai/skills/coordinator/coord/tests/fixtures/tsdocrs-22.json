@@ -1,0 +1,183 @@
+{
+  "data": {
+    "repository": {
+      "nameWithOwner": "cutenode/tsdocrs",
+      "defaultBranchRef": {
+        "name": "main"
+      },
+      "pullRequest": {
+        "number": 22,
+        "title": "chore(deps-dev): bump oxfmt from 0.77.0 to 0.81.0",
+        "url": "https://github.com/cutenode/tsdocrs/pull/22",
+        "state": "MERGED",
+        "isDraft": false,
+        "isMergeQueueEnabled": false,
+        "baseRefName": "main",
+        "headRefOid": "120f434ebb8e46dd97a0fda81b5efd02e920e383",
+        "mergeable": "UNKNOWN",
+        "mergeStateStatus": "UNKNOWN",
+        "reviewDecision": "APPROVED",
+        "potentialMergeCommit": null,
+        "baseRef": {
+          "target": {
+            "oid": "688ecfce882bb00347dd90b7f036bcdfa551c516"
+          },
+          "associatedPullRequests": {
+            "nodes": []
+          },
+          "rules": {
+            "nodes": []
+          }
+        },
+        "reviews": {
+          "nodes": [
+            {
+              "author": {
+                "login": "bnb"
+              },
+              "commit": {
+                "oid": "120f434ebb8e46dd97a0fda81b5efd02e920e383"
+              }
+            }
+          ]
+        },
+        "mergeQueueEntry": null,
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "checkSuites": {
+                  "nodes": [
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": null
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/tsdocrs/actions/runs/48030034144",
+                        "workflow": {
+                          "name": "CI",
+                          "resourcePath": "/cutenode/tsdocrs/actions/workflows/ci.yml"
+                        }
+                      }
+                    },
+                    {
+                      "status": "COMPLETED",
+                      "conclusion": "SKIPPED",
+                      "workflowRun": {
+                        "url": "https://github.com/cutenode/tsdocrs/actions/runs/48098296552",
+                        "workflow": {
+                          "name": "Release",
+                          "resourcePath": "/cutenode/tsdocrs/actions/workflows/release.yml"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "statusCheckRollup": {
+                  "contexts": {
+                    "nodes": [
+                      {
+                        "name": "pr",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "lint (ubuntu-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "lint (macos-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "lint (windows-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "release",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "coverage (ubuntu-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "coverage (macos-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "coverage (windows-latest)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "pack",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "msrv",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "cargo-pr",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "differential",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "publish",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "npm",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "cargo-publish",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "name": "ci",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Project Report",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "name": "Socket Security: Pull Request Alerts",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

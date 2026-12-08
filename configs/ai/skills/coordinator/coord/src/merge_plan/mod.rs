@@ -3,7 +3,7 @@
 mod heads;
 pub mod order;
 mod render;
-mod simulate;
+pub(crate) mod simulate;
 
 use std::io::Write;
 
