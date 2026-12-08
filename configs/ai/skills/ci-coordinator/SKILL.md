@@ -52,7 +52,7 @@ the full list, with what each one cost to learn, is in [references/rules.md](ref
 
 ## waiting
 
-the same as the merge coordinator: prwatch events, never `gh run watch`. one Monitor over `all.jsonl` (for the hold loop and run completions) and `branch-main.jsonl`, a fallback poll every 15 minutes, and a live read after each event. before webhooks the watchers cost about 600 REST calls an hour; after, about 130. never end a turn with nothing armed; if you're about to stop, tell the coordinator why.
+the same as the merge coordinator: prwatch events, never `gh run watch`. one Monitor over `all.jsonl` (for the hold loop and run completions) and `branch-main.jsonl`, a fallback poll every 15 minutes, and a live read after each event (`coord why <n>` names a PR's blockers, a stuck or queued head run among them, in one call). before webhooks the watchers cost about 600 REST calls an hour; after, about 130. never end a turn with nothing armed; if you're about to stop, tell the coordinator why.
 
 ## measuring
 

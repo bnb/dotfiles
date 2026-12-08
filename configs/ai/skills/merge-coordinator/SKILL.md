@@ -9,7 +9,7 @@ one session moves approved, green PRs into the merge queue (or merges them where
 
 ## every pass
 
-1. **read live.** every time you act on a PR, wait on one or report one, query it in that same step: `state`, `mergedAt`, `reviewDecision`, `headRefOid`, `mergeStateStatus`, `mergeQueueEntry` (GraphQL only; `gh pr view` doesn't show queue entries) and `gh pr checks <n>`. a ledger line, a builder's "pushed" or a quiet watcher is not state. I've re-approved PRs three times because a coordinator reused an old read.
+1. **read live.** every time you act on a PR, wait on one or report one, query it in that same step: `state`, `mergedAt`, `reviewDecision`, `headRefOid`, `mergeStateStatus`, `mergeQueueEntry` (GraphQL only; `gh pr view` doesn't show queue entries) and `gh pr checks <n>`. `coord why <n> -R <owner/repo>` does that read in one call and names each blocker; `--json` for parsing. a ledger line, a builder's "pushed" or a quiet watcher is not state. I've re-approved PRs three times because a coordinator reused an old read.
 2. **five rules**, each checked live right before queueing:
    1. the base is main.
    2. `reviewDecision` is APPROVED, and the approval sits on the current head. a push dismisses it.
@@ -48,7 +48,7 @@ a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merg
 
 ## waiting
 
-never `gh run watch`: it alone used up the bot account's 5,000 REST calls an hour. wait on prwatch events instead (`~/.claude/coordinator/prwatch/README.md`): one Monitor on `tail -n0 -F` over the `pr-<n>.jsonl` files you care about plus `branch-main.jsonl`, filtered to `pull_request`, `pull_request_review`, `merge_group`, completed `workflow_run` and `forwarder_restarted`. after an event, read live once and act. `forwarder_restarted`, or the Mac waking, means read every watched PR once. mergeability and `merge_commit_sha` have no event, so one GraphQL query every 15 minutes covers them. the forwarders belong to the coordinator; never start `gh webhook forward` yourself. Monitors end at 30 minutes, so re-arm, and never end a turn with nothing armed.
+never `gh run watch`: it alone used up the bot account's 5,000 REST calls an hour. wait on prwatch events instead (`~/.claude/coordinator/prwatch/README.md`): one Monitor on `tail -n0 -F` over the `pr-<n>.jsonl` files you care about plus `branch-main.jsonl`, filtered to `pull_request`, `pull_request_review`, `merge_group`, completed `workflow_run` and `forwarder_restarted`. after an event, read live once and act. `forwarder_restarted`, or the Mac waking, means read every watched PR once. mergeability has no event, so run `coord why --watch <clone> <pr>...` in the background: when main moves it rechecks each PR's conflicts locally and appends a `conflict` line to that PR's events file only when the state changes. `merge_commit_sha` still has no event, so one GraphQL query every 15 minutes covers it. the forwarders belong to the coordinator; never start `gh webhook forward` yourself. Monitors end at 30 minutes, so re-arm, and never end a turn with nothing armed.
 
 ## ledger and handoff
 
