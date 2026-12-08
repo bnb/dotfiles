@@ -14,7 +14,7 @@ use coord::census::expand_tilde;
 use coord::census::transcript::{self, TAIL_BYTES};
 use coord::cli::parse_since;
 use coord::merge_plan::order;
-use coord::text::{columns, format_age, one_line};
+use coord::text::{columns, format_age, one_line, printable};
 use hegel::generators as gs;
 use hegel::{Generator, HealthCheck, TestCase};
 use jiff::{SignedDuration, Timestamp};
@@ -75,6 +75,17 @@ fn one_line_collapses_and_fits(tc: TestCase) {
     let kept = line.strip_suffix('…').unwrap_or(&line);
     assert!(collapsed.starts_with(kept));
     assert_eq!(kept.chars().count(), max.saturating_sub(1));
+}
+
+/// Printable text keeps every character but the control ones, line breaks aside, in order.
+#[hegel::test(test_cases = 300)]
+fn printable_drops_only_control_characters(tc: TestCase) {
+    let text =
+        tc.draw(hegel::one_of!(gs::text().max_size(60), gs::text().alphabet("a\n\u{1b}[31m\u{9b}\u{7}é").max_size(60)));
+    let shown = printable(&text);
+    assert!(shown.chars().all(|c| c == '\n' || !c.is_control()), "{shown:?} still holds a control character");
+    let expected: String = text.chars().filter(|c| *c == '\n' || !c.is_control()).collect();
+    assert_eq!(shown, expected);
 }
 
 /// An age uses the largest unit it holds at least one of, rounded down.

@@ -2,11 +2,15 @@
 
 use super::local::LocalState;
 use super::verdict::{Kind, Report, Verdict};
-use crate::text::{one_line, short_sha};
+use crate::text::{one_line, printable, short_sha};
 
 const TITLE_WIDTH: usize = 72;
 
 pub fn report(report: &Report) -> String {
+    printable(&lines(report))
+}
+
+fn lines(report: &Report) -> String {
     let count = report.blockers.len();
     let blockers = match count {
         0 => String::new(),
