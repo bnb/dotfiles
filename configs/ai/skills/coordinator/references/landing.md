@@ -39,7 +39,7 @@ send each owner its position, what it conflicts with, and when to push. briefs t
 ## CI capacity
 
 - where runners are limited (as in cutenode/localnetwork), only the next PR to merge and the one after it need CI (pr-feedback's window). cancel runs on PRs whose head will change, from a protect list and a throwaway list the owners agreed to.
-- release workflows and merge queue runs are report-only. never cancel them.
+- release workflows are report-only: never cancel them. merge queue runs follow the ci-coordinator skill, which cancels a group only once a job has failed and the run can't pass.
 - give the CI slot to a PR that needs no push while another waits on 1Password.
 
 ## if I'm away
