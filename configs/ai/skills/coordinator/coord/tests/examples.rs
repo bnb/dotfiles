@@ -182,6 +182,17 @@ fn why_a_merged_pr_says_so_and_nothing_else() {
     );
 }
 
+/// A title is anyone's input: an escape sequence in it reaches the report as plain text, never as
+/// a command to the terminal.
+#[test]
+fn why_drops_terminal_control_characters_from_github_text() {
+    let mut answer = fixture("localnetwork-842");
+    answer["data"]["repository"]["pullRequest"]["title"] = "feat: \u{1b}]0;pwned\u{7}one \u{1b}[31mkey\u{9b}2J".into();
+    let output = why(&answer, &["842", "-R", "cutenode/localnetwork"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(stdout(&output), "cutenode/localnetwork#842 merged: feat: ]0;pwnedone [31mkey2J\n");
+}
+
 /// Main moving onto a PR's file makes it conflict: the watcher logs each check and appends a
 /// `conflict` event only when a PR's state changes, then exits 0 on SIGTERM.
 #[test]

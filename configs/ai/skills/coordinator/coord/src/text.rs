@@ -7,6 +7,12 @@ pub fn one_line(text: &str, max: usize) -> String {
     truncate(&collapsed, max)
 }
 
+/// Drops control characters (ESC, C1 and the rest) but keeps line breaks. GitHub titles, branch and
+/// check names are anyone's input, and a terminal acts on escape sequences in them.
+pub fn printable(text: &str) -> String {
+    text.chars().filter(|c| *c == '\n' || !c.is_control()).collect()
+}
+
 /// Caps `text` at `max` characters. A cut text ends in an ellipsis so it doesn't read as whole.
 pub fn truncate(text: &str, max: usize) -> String {
     if text.chars().count() <= max {
