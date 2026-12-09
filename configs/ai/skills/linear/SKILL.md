@@ -51,7 +51,15 @@ say "partly fixed" or "not fixable here" plainly, with why (needs hardware, a re
 
 ## picking up work
 
-work comes from the "Bot ready" team view: the `bot-ready` label in Backlog or Todo, which `list_issues` with `team: "LOC"`, `label: "bot-ready"` and each of those states also finds. the label means the issue names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision. skip an issue whose "blocked by" relations aren't Done (`get_issue` with `includeRelations`). when several sessions work LOC at once, give each one area label (`locallibrary: player`, `web: epk`) so their branches don't touch the same files, and start blocked work only after what blocks it merges.
+work comes from the "Free to take" team view: the `bot-ready` label in Backlog or Todo, which `list_issues` with `team: "LOC"`, `label: "bot-ready"` and each of those states also finds. the label means the issue names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision. skip an issue whose "blocked by" relations aren't Done (`get_issue` with `includeRelations`). when several sessions work LOC at once, give each one area label (`locallibrary: player`, `web: epk`) so their branches don't touch the same files, and start blocked work only after what blocks it merges.
+
+## who's on it
+
+- assign an issue you pick up or work to the botandbang Linear user (`accountsbotandbang`), never to me, and unassign it when you stop without finishing. an issue assigned to me means I'm on it myself.
+- an outside contributor's issue keeps its assignee, even when you push to their PR to help it land.
+- outside contributors build their own ideas, not the issues I file, so never offer or assign them ours. a follow-up on their PR is ours to do: a sub-issue of their issue, assigned to botandbang when an agent picks it up.
+- when one of their issues is "blocked by" ours, or says so in a comment, that work goes to the front.
+- before starting, check the "In flight" view and the "Working alongside" team document's "Stacks open now". keep that table current when a stack you own lands or changes.
 
 ## labels
 
