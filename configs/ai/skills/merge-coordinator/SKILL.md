@@ -28,6 +28,8 @@ one session moves approved, green PRs into the merge queue (or merges them where
 
 a PR that redraws many screenshots (a restyle, a token or font change) breaks every open approved stack whose shots it touches: each then needs a CI redraw, a full rerun and a re-approval. before queuing one, check which open PRs share its changed screenshot folders. if any approved stack does, land those first, or queue the restyle only with a redraw fixer for each affected stack started as it lands, never left to fail in CI first.
 
+outside contributors keep moving: every pass, read their new LOC issues and their draft and open PRs. where their work overlaps a stack of ours, adapt ours (merge main in, redraw) instead of asking them to wait. they wait only when the overlap risks data loss or security, and then the reason goes in their issue. their questions get an answer within a day. keep the "Stacks open now" table in the Linear "Working alongside" document current whenever a stack lands or changes.
+
 ## stacks
 
 a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merge is not supported for stacked pull requests"). read [references/stacks.md](references/stacks.md) before touching one: groups of up to five, one re-approval ask per group, merge-async on the group's top PR in the exact argument form, and what to do when update-branch answers 403.
