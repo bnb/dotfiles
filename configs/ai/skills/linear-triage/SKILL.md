@@ -24,6 +24,7 @@ one row per issue:
 - **estimate**, if the team has estimates on.
 - **labels**: a tool or `<tool>: <area>` label plus `bug` or `enhancement`, all from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
 - **project**: `locallibrary v0.1.0` only when the release can't ship without it.
+- **launch tag**: launch-blocking (project Launch), launch-nice or post-launch, under the `linear` skill's "until launch" rules, naming the rule that fits.
 - **relations**: blocked by, related to, or a parent.
 - **description**: if it doesn't say the outcome, where in the code, and how to test it, propose the missing sentences. they follow the `linear` skill's rules for synced text.
 - **bot-ready**: only for an issue that isn't synced to GitHub (no `github.com/…/issues` link in its attachments), and only when it names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision.
