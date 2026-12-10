@@ -2,15 +2,20 @@
 # command opens a pull request in an assistant-ui repo, it seeds two
 # background Claude sessions that review the PR for size and efficiency: one
 # reads the PR's description, threads and issues, the other sees only the
-# code. each writes a report to $PR_REVIEW_DIR/<repo>-<number>/, which the
-# work MARVIN workspace reads. claude-work-settings.json registers the hook.
+# code. both run in --restricted mode: no shell, file tools confined to their
+# checkout, and the only write allowed is their REVIEW.md. this script puts the
+# diff (and, for the context review, the PR's text) in the checkout first,
+# since PR text is untrusted input. sweep moves finished reports to
+# $PR_REVIEW_DIR/<repo>-<number>/, which the work MARVIN workspace reads.
+# claude-work-settings.json registers the hook.
 # PRs opened some other way get seeded by hand or from MARVIN's /start:
 #
 #   pr-review-pair.py                      hook mode, reads the event on stdin
 #   pr-review-pair.py seed <repo> <number> seed one PR, e.g. seed riftri 830
-#   pr-review-pair.py sweep                remove finished review checkouts
+#   pr-review-pair.py sweep                collect reports, remove their checkouts
 #
-# each PR is seeded once: an existing report folder means it's done.
+# only my own PRs from branches in the org repo get seeded, each one once: an
+# existing report folder means it's done.
 import json
 import os
 import re
@@ -24,14 +29,23 @@ ORG = "assistant-ui"
 HOME = Path.home()
 CODE = HOME / "GitHub" / ORG
 REPORTS = Path(os.environ.get("PR_REVIEW_DIR", HOME / "marvin-work" / "content" / "pr-reviews"))
-# under ~/.claude/jobs, where throwaway checkouts may be force-removed
-CHECKOUTS = HOME / ".claude" / "jobs" / "pr-review"
+# beside the other assistant-ui worktrees. Claude Code won't let a session
+# write under ~/.claude/jobs, so the reviews can't live there
+CHECKOUTS = CODE / ".wt"
+PREFIX = "review-"
 HERE = Path(__file__).resolve().parent
 # vscode-claude.sh starts claude on the work profile wherever it runs
 LAUNCHER = HERE.parent / "vscode-claude.sh"
 MODES = {"context": "context-aware", "blind": "blind"}
+# what seed writes into a review checkout, so sweep can take it out again
+INPUTS = ("CHANGE.diff", "PR-CONTEXT.md")
 PR_CREATE = re.compile(r"\bgh\s+pr\s+create\b")
-PR_URL = re.compile(r"https://github\.com/%s/([\w.-]+)/pull/(\d+)" % ORG)
+REPO = r"([\w-]+(?:\.[\w-]+)*)"
+PR_URL = re.compile(r"https://github\.com/%s/%s/pull/(\d+)" % (ORG, REPO))
+ORIGIN = re.compile(r"(?:https://github\.com/|git@github\.com:)%s/%s" % (ORG, REPO))
+# no shell, and the only file a review may write is its own report
+TOOLS = ["--restricted", "--strict-mcp-config", "--tools", "Read,Grep,Glob,Write",
+         "--allowedTools", "Edit(./REVIEW.md)", "--permission-mode", "dontAsk"]
 
 
 def log(message):
@@ -41,19 +55,23 @@ def log(message):
 
 
 def opened_prs(event):
-    """(repo, number) for each PR a `gh pr create` in this event opened."""
+    """(repo, number) of the PR a `gh pr create` in this event opened: the
+    last PR link it printed, which is where gh puts the new PR's"""
     if event.get("tool_name") != "Bash":
         return []
     if not PR_CREATE.search(event.get("tool_input", {}).get("command", "")):
         return []
-    output = json.dumps(event.get("tool_response", ""))
-    return sorted({(repo, int(number)) for repo, number in PR_URL.findall(output)})
+    response = event.get("tool_response")
+    stdout = response.get("stdout", "") if isinstance(response, dict) else str(response or "")
+    return [(repo, int(number)) for repo, number in PR_URL.findall(stdout)[-1:]]
+
+
+def run(*args, cwd=None):
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def git(checkout, *args):
-    return subprocess.run(
-        ["git", "-C", str(checkout), *args], check=True, capture_output=True, text=True
-    ).stdout.strip()
+    return run("git", "-C", str(checkout), *args)
 
 
 def render(mode, **fields):
@@ -64,20 +82,27 @@ def render(mode, **fields):
 
 def seed(repo, number):
     checkout = CODE / repo
+    slug = "%s/%s" % (ORG, repo)
     reports = REPORTS / ("%s-%d" % (repo, number))
-    if not (checkout / ".git").exists() or "%s/%s" % (ORG, repo) not in git(checkout, "remote", "get-url", "origin"):
-        log("skip %s#%d: no checkout at %s" % (repo, number, checkout))
+    origin = git(checkout, "remote", "get-url", "origin") if (checkout / ".git").exists() else ""
+    if (ORIGIN.fullmatch(origin.removesuffix(".git")) or [None, None])[1] != repo:
+        log("skip %s#%d: no checkout of %s at %s" % (repo, number, slug, checkout))
         return
     if reports.exists():
         log("skip %s#%d: already seeded" % (repo, number))
         return
-    pr = json.loads(subprocess.run(
-        ["gh", "pr", "view", str(number), "-R", "%s/%s" % (ORG, repo), "--json", "baseRefName,headRefOid"],
-        check=True, capture_output=True, text=True,
-    ).stdout)
+    pr = json.loads(run("gh", "pr", "view", str(number), "-R", slug, "--json",
+                        "author,isCrossRepository,baseRefName,headRefOid"))
+    if pr["author"]["login"] != run("gh", "api", "user", "--jq", ".login") or pr["isCrossRepository"]:
+        log("skip %s#%d: only my own PRs from %s branches get reviewed" % (repo, number, slug))
+        return
     head = pr["headRefOid"]
     git(checkout, "fetch", "-q", "origin", pr["baseRefName"], "pull/%d/head" % number)
     base = git(checkout, "merge-base", "origin/" + pr["baseRefName"], head)
+    change = git(checkout, "diff", base, head)
+    context = run("gh", "pr", "view", str(number), "-R", slug, "--json",
+                  "title,body,comments,reviews,commits,closingIssuesReferences")
+    threads = run("gh", "api", "--paginate", "repos/%s/pulls/%d/comments" % (slug, number))
     reports.mkdir(parents=True)
     claude = shutil.which("claude")
     if not claude:
@@ -86,23 +111,30 @@ def seed(repo, number):
     # `clauth start work` puts --bg sessions on a shared runtime that can hold an expired token
     launcher = [] if "/.clauth/profiles/work/" in os.environ.get("CLAUDE_CONFIG_DIR", "") else [str(LAUNCHER)]
     for mode in MODES:
-        where = CHECKOUTS / ("%s-%d-%s" % (repo, number, mode))
+        where = CHECKOUTS / ("%s%s-%d-%s" % (PREFIX, repo, number, mode))
         git(checkout, "worktree", "add", "-q", "--detach", str(where), head)
-        prompt = render(mode, org=ORG, repo=repo, number=number, base=base, head=head,
-                        report=reports / (mode + ".md"), reports=reports)
+        (where / "CHANGE.diff").write_text(change + "\n")
+        if mode == "context":
+            (where / "PR-CONTEXT.md").write_text("# PR\n\n%s\n\n# Review comments\n\n%s\n" % (context, threads))
+        prompt = render(mode, org=ORG, repo=repo, number=number, base=base, head=head)
         name = "review-%s-%d-%s" % (repo, number, mode)
-        subprocess.run([*launcher, claude, "--bg", "--name", name, "--permission-mode", "auto", prompt],
-                       cwd=where, check=True, capture_output=True, timeout=120)
+        run(*launcher, claude, "--bg", "--name", name, *TOOLS, prompt, cwd=where)
         log("seeded %s (%s..%s)" % (name, base[:9], head[:9]))
 
 
 def sweep():
-    """remove review checkouts whose report is written"""
-    for where in sorted(CHECKOUTS.glob("*-*-*")) if CHECKOUTS.exists() else []:
-        stem, mode = where.name.rsplit("-", 1)
-        if (REPORTS / stem / (mode + ".md")).exists():
-            git(CODE / stem.rsplit("-", 1)[0], "worktree", "remove", "--force", str(where))
-            log("removed %s" % where)
+    """move finished reports into place and remove their checkouts"""
+    for where in sorted(CHECKOUTS.glob(PREFIX + "*-*-*")):
+        stem, mode = where.name.removeprefix(PREFIX).rsplit("-", 1)
+        report = where / "REVIEW.md"
+        if not report.exists():
+            continue
+        shutil.move(report, REPORTS / stem / (mode + ".md"))
+        for name in INPUTS:
+            (where / name).unlink(missing_ok=True)
+        # no --force: a checkout the review changed some other way stays for a look
+        git(CODE / stem.rsplit("-", 1)[0], "worktree", "remove", str(where))
+        log("collected %s" % where.name)
 
 
 def main(argv):

@@ -1,1 +1,1 @@
-Review it blind: judge the change only by what the code does. Look at `git diff {base} {head}` and the repository's source, nothing else. Don't use `gh` at all, don't read commit messages (no `git log` or `git show` beyond the diff itself), and don't read anything under {reports}, where other reviews of this PR go.
+Review it blind: judge the change only by what the code does, from CHANGE.diff and the repository's source. There's no PR description, discussion or commit message here, by design.
