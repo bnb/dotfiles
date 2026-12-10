@@ -27,5 +27,20 @@
       "**Org-specific CLIs**: None configured",
       "**Routine under .worktrees/ prefix**: the `treeflow` skill creates/removes git worktrees under `.worktrees/<branch-name>` in this repo as part of its normal PR flow"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PERSONAL_DOTFILES_PATH:-$HOME/GitHub/bnb/dotfiles}/configs/ai/hooks/pr-review-pair.py\"",
+            "async": true,
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

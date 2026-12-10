@@ -1,0 +1,1 @@
+Review it blind: judge the change only by what the code does. Look at `git diff {base} {head}` and the repository's source, nothing else. Don't use `gh` at all, don't read commit messages (no `git log` or `git show` beyond the diff itself), and don't read anything under {reports}, where other reviews of this PR go.
