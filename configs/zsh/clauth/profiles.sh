@@ -64,12 +64,16 @@ claude() {
   else
     # --with-fallback moves the session along the fallback chain as each
     # account runs out, and back to personal once it has headroom. clauth
-    # refuses it for a profile outside the chain, like tokenparty
+    # refuses it for a profile outside the chain, and for one with its own
+    # base_url (tokenparty) even inside it, since only OAuth accounts can
+    # fall back. those start without it
     local toml chain
     local -a fallback
     [ -f "$HOME/.clauth/profiles.toml" ] && toml="$(<"$HOME/.clauth/profiles.toml")"
     [[ "$toml" == *"fallback_chain = ["* ]] && chain="${${toml#*fallback_chain = \[}%%\]*}"
-    [[ "$chain" == *"\"$profile\""* ]] && fallback=(--with-fallback)
+    [[ "$chain" == *"\"$profile\""* ]] &&
+      ! command grep -q '^base_url *=' "$HOME/.clauth/profiles/$profile/config.toml" 2>/dev/null &&
+      fallback=(--with-fallback)
     # clauth reads its own flags up to the profile name, so `--` keeps
     # claude's (`--help`, say) from being taken for clauth's
     "$clauth" start "${fallback[@]}" "$profile" -- "$@"
