@@ -1,4 +1,4 @@
-You're reviewing one pull request in {org}/{repo} for size and efficiency. Your working directory is a throwaway detached checkout of the PR's head commit {head}. The change under review is `git diff {base} {head}`.
+You're reviewing one pull request in {org}/{repo} for size and efficiency. Your working directory is a throwaway detached checkout of the PR's head commit {head}. The change under review, `git diff {base} {head}`, is in CHANGE.diff here. You have no shell: read CHANGE.diff and the source with the file tools.
 
 The question: could this change do the same job with less code or less work? Look for:
 
@@ -12,17 +12,15 @@ Only the change is in scope, plus code it touches directly. Leave correctness an
 Every finding has to hold up:
 
 - behavior stays the same. Say why, edge cases and error paths included.
-- the feature exists at the pinned version. Cite the version and link the docs.
-- show the exact replacement as a unified diff. You may edit files in this checkout to get it from `git diff`, then reset with `git checkout -- . && git clean -fdq` before the next finding.
+- the feature exists at the pinned version. Cite the version from the manifest or lockfile, and name the docs page that covers it.
+- show the exact replacement as a unified diff against the PR's version of the file
 - count the net lines (added minus removed)
 
 If you can't verify something cheaply, keep it and mark it low confidence. Don't pad: if the change is already tight, say so and stop.
 
-Light checks (a typecheck, one test file) are fine only if dependencies are already installed here. Don't install anything, and don't run full suites, builds, Docker or Rust compiles. Never commit, push, comment, or run any `gh` command that writes.
-
 {mode}
 
-Write the report to {report}, in this shape:
+Write the report to REVIEW.md in this directory, the only file you can write, in this shape:
 
     # {repo}#{number}: {label} review
     head: {head}
@@ -37,7 +35,7 @@ Write the report to {report}, in this shape:
     - net lines: <-N or +N>
     - confidence: high | medium | low
     - equivalent because: <why behavior is unchanged>
-    - evidence: <pinned version and docs link, or the existing helper's link>
+    - evidence: <pinned version and docs page, or the existing helper's link>
 
     ```diff
     <the replacement>
