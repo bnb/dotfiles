@@ -17,6 +17,32 @@ every piece of localnetwork work runs from a LOC issue, so other people can see 
 - never use the `no-issue` label to get past the PR issue check. if work has no issue yet, file one and link it.
 - when a coordinator or another session hands you work with no issue, file it yourself before starting.
 
+## until launch
+
+these hold from 2026-12-10 until launch's first week is over (W8 in the launch plan, `~/marvin-personal/content/localnetwork/launch-plan.md`, section 4).
+
+every new LOC issue gets one launch tag, and its description says which and why:
+
+- **launch-blocking** only when one of these is true:
+  1. it `blocks` an issue in the Launch project (a Linear relation, not prose), or it fixes a failing or flaky check that stops a launch-blocking PR from merging.
+  2. it's a data-loss, security or sign-in bug on something live at launch: the website, the v0.1.0 CLI's drive writers, the sidecar.
+  3. it's a launch step only I can do. it goes on LOC-820 and my launch checklist.
+
+  file it in the Launch project.
+- **launch-nice**: a flaky test or CI fix that keeps merges moving but doesn't block a launch PR. otherwise only the existing wave 1 and 2 issues are launch-nice.
+- **post-launch**: everything else, in Backlog with no wave. findings from audits and reviews are post-launch unless they'd stop a launch watermark's test from passing. so are review follow-ups, coverage steps, CI cost findings that don't block a merge, and anything only a plugin author or CLI power user would notice. terminal player polish is the exception: it stays launch-nice (Q-launch-3 b). an audit that's already running files its post-launch findings as one batch issue.
+
+v10101a's issues are theirs: don't tag them.
+
+where the tags live: Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds launch-blocking, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4) (78 launch-blocking across both on 2026-12-10). launch-nice and post-launch have no Linear label. every open issue's tag is in `~/marvin-personal/content/localnetwork/launch-plan-tags.jsonl`.
+
+work in progress:
+
+- six streams at most. until launch-blocking build work hits zero (W5), at least four work launch-blocking issues, in this order: in-flight launch PRs (review fixes, rebases, CI), LOC-1274 and the lexicon prerequisites (LOC-764, LOC-1007), release and deploy ops, then the prepare checklist and the CLI contract. the other two take launch-nice wave 1 work or flake fixes.
+- one Rust stream at a time, two heavy ones at most. a new builder starts only while the merge queue is under 2 hours.
+- a stream blocked on one of my steps for more than a day stops. the step goes on my sitting list.
+- no new audit, review pass or research agent starts unless a launch-blocking issue needs its output.
+
 ## what syncs to GitHub is public
 
 a LOC issue is synced when its attachments include a `github.com/cutenode/localnetwork/issues/…` link (`get_issue` with `attachments`). a synced issue's title, description and labels, and the comment thread whose first comment is from "GitHub", show up on the public GitHub issue. labels sync too: LOC-109's `bug, locallibrary` are #279's.
