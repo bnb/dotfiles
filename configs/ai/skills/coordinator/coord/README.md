@@ -37,7 +37,7 @@ everything runs through `git merge-tree --write-tree`, so it needs git 2.38 or n
 
 ## `coord why`
 
-says why a PR isn't landing, by the merge coordinator's rules (`~/.claude/coordinator/prompts/merge-coordinator-2026-11-29.md`). one GraphQL query through `gh api graphql`, so gh keeps the auth. `-R owner/repo` names the repo, else it comes from `--repo-dir`'s origin.
+says why a PR isn't landing, by the rules in the [merge-coordinator skill](../../merge-coordinator/SKILL.md). one GraphQL query through `gh api graphql`, so gh keeps the auth. `-R owner/repo` names the repo, else it comes from `--repo-dir`'s origin.
 
 it prints a verdict (merged, closed, queued with its position, ready, or blocked), then each blocker in this order:
 

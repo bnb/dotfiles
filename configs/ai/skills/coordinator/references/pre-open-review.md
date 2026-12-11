@@ -1,16 +1,18 @@
-# mega-PRs
+# pre-open review
 
-A mega-PR bundles many issues and decisions into one branch so merges and CI runs go faster. That makes it easy to miss a branch of the ask and to repeat a failure another mega-PR already hit. Two rules guard against both: a pre-open grill review, and a lessons file every builder reads.
+mega-PRs ended on 2026-12-02 (PRs are about 1k changed lines in one area now), but stacks and PRs that close several issues still miss branches of the ask and repeat old failures. two rules guard against both: a lessons file every builder reads, and a grill review before anything opens.
 
 ## lessons
 
-- one file per repo of mega-PR lessons. for Local Network: `~/marvin-personal/content/mega-grill/lessons.md`.
-- every failure a mega-PR hits (a CI job, a grill-review gap, a local check, a process slip) goes in the day it's diagnosed: what failed, a link to the run or line, the cause, and the check that catches it next time. ask the builder for the cause and its wording. don't wait for the PR to finish.
+- one lessons file per repo. for Local Network: `~/marvin-personal/content/mega-grill/lessons.md`.
+- every failure a PR hits (a CI job, a grill-review gap, a local check, a process slip) goes in the day it's diagnosed: what failed, a link to the run or line, the cause, and the check that catches it next time. ask the builder for the cause and its wording. don't wait for the PR to finish.
 - a lesson a script or lint can enforce also becomes that check in the repo (or in `fix-now.sh`), and the lesson says so.
 - every builder brief says: read the lessons file before starting and again before `fix-now.sh --check`, list in the report each lesson that applied and how it was checked, and send the coordinator any new failure's cause.
 - lessons keep their numbers. add new ones at the end of their section with the next free number, so builders' references stay right.
 
 ## grill review before it opens
+
+for a stack, or a PR closing more than one issue.
 
 - run it after the builder stages `fix-now.sh` and before anything is pushed or opened.
 - a fresh agent with none of the builder's conclusions: only my original words for the work (the grill decisions files), the issues it closes as filed, the lessons file and the diff. never the builder's status or PR body.
