@@ -15,10 +15,12 @@
 #
 #   pr-review-pair.py                      hook mode, reads the event on stdin
 #   pr-review-pair.py seed <repo> <number> seed one PR, e.g. seed riftri 830
+#   pr-review-pair.py new <repo>           seed my PRs there opened in the last 10 minutes
 #   pr-review-pair.py sweep                collect reports, start judges
 #
 # only my own PRs from branches in the org repo get seeded, each one once: an
 # existing report folder means it's done. judge.started marks a judged PR.
+import calendar
 import json
 import os
 import re
@@ -45,7 +47,10 @@ MODES = {"context": "context-aware", "blind": "blind"}
 INPUTS = ("CHANGE.diff", "PR-CONTEXT.md")
 PR_CREATE = re.compile(r"\bgh\s+pr\s+create\b")
 REPO = r"([\w-]+(?:\.[\w-]+)*)"
-PR_URL = re.compile(r"https://github\.com/%s/%s/pull/(\d+)" % (ORG, REPO))
+REPO_FLAG = re.compile(r"(?:-R|--repo)[\s=]+(?:https://github\.com/)?%s/%s\b" % (ORG, REPO))
+TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+# how far back a `gh pr create` looks for the PRs it opened
+RECENT = 600
 ORIGIN = re.compile(r"(?:https://github\.com/|git@github\.com:)%s/%s" % (ORG, REPO))
 # no shell, and the only file a review may write is its own report
 TOOLS = ["--restricted", "--strict-mcp-config", "--tools", "Read,Grep,Glob,Write",
@@ -61,16 +66,34 @@ def log(message):
         file.write("%s %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S"), message))
 
 
-def opened_prs(event):
-    """(repo, number) of the PR a `gh pr create` in this event opened: the
-    last PR link it printed, which is where gh puts the new PR's"""
+def pr_repo(event):
+    """the assistant-ui repo a `gh pr create` in this event opened PRs in: its
+    -R/--repo flag, or else the origin of the directory it ran in. which PRs it
+    opened comes from GitHub (see new_prs), not the command's output, which
+    loops, pipes and gh's own hints make unreliable"""
     if event.get("tool_name") != "Bash":
-        return []
-    if not PR_CREATE.search(event.get("tool_input", {}).get("command", "")):
-        return []
-    response = event.get("tool_response")
-    stdout = response.get("stdout", "") if isinstance(response, dict) else str(response or "")
-    return [(repo, int(number)) for repo, number in PR_URL.findall(stdout)[-1:]]
+        return None
+    command = event.get("tool_input", {}).get("command", "")
+    if not PR_CREATE.search(command):
+        return None
+    flag = REPO_FLAG.search(command)
+    if flag:
+        return flag[1]
+    try:
+        origin = git(event.get("cwd") or ".", "remote", "get-url", "origin")
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    match = ORIGIN.fullmatch(origin.removesuffix(".git"))
+    return match and match[1]
+
+
+def new_prs(repo, now=None):
+    """my open PRs in repo opened in the last RECENT seconds, newest last"""
+    prs = json.loads(run("gh", "pr", "list", "-R", "%s/%s" % (ORG, repo), "--author", "@me",
+                         "--state", "open", "--json", "number,createdAt", "--limit", "50"))
+    now = now or time.time()
+    opened = lambda pr: calendar.timegm(time.strptime(pr["createdAt"], "%Y-%m-%dT%H:%M:%SZ"))
+    return sorted(pr["number"] for pr in prs if now - opened(pr) <= RECENT)
 
 
 def run(*args, cwd=None):
@@ -109,6 +132,14 @@ def checked_out_at(checkout, branch):
     return None
 
 
+def trusted(pages):
+    """the comments in gh api --slurp pages written by org members, outside
+    collaborators or a GitHub App installed on the repo, as author and text"""
+    return [{"author": item["user"]["login"], "path": item.get("path"), "body": item["body"]}
+            for page in pages for item in page
+            if item.get("body") and (item["author_association"] in TRUSTED or item["user"]["type"] == "Bot")]
+
+
 def seed(repo, number):
     checkout = CODE / repo
     slug = "%s/%s" % (ORG, repo)
@@ -129,16 +160,22 @@ def seed(repo, number):
     git(checkout, "fetch", "-q", "origin", pr["baseRefName"], "pull/%d/head" % number)
     base = git(checkout, "merge-base", "origin/" + pr["baseRefName"], head)
     change = git(checkout, "diff", base, head)
-    context = run("gh", "pr", "view", str(number), "-R", slug, "--json",
-                  "title,body,comments,reviews,commits,closingIssuesReferences")
-    threads = run("gh", "api", "--paginate", "repos/%s/pulls/%d/comments" % (slug, number))
+    # the judge acts on what the context review says, with a shell, so only
+    # text from the org and its installed apps reaches it. the title and body
+    # are mine (checked above), and linked issues come as links only
+    context = run("gh", "pr", "view", str(number), "-R", slug, "--json", "title,body,commits,closingIssuesReferences",
+                  "--jq", "{title, body, commits: [.commits[].messageHeadline], issues: [.closingIssuesReferences[].url]}")
+    threads = {kind: trusted(json.loads(run("gh", "api", "--paginate", "--slurp", path % (slug, number))))
+               for kind, path in (("comments", "repos/%s/issues/%d/comments"), ("reviews", "repos/%s/pulls/%d/reviews"),
+                                  ("review comments", "repos/%s/pulls/%d/comments"))}
     reports.mkdir(parents=True)
     for mode in MODES:
         where = CHECKOUTS / ("%s%s-%d-%s" % (PREFIX, repo, number, mode))
         git(checkout, "worktree", "add", "-q", "--detach", str(where), head)
         (where / "CHANGE.diff").write_text(change + "\n")
         if mode == "context":
-            (where / "PR-CONTEXT.md").write_text("# PR\n\n%s\n\n# Review comments\n\n%s\n" % (context, threads))
+            (where / "PR-CONTEXT.md").write_text("# PR\n\n%s\n\n%s\n" % (context, "\n\n".join(
+                "# %s\n\n%s" % (kind.capitalize(), json.dumps(items, indent=1)) for kind, items in threads.items())))
         name = "review-%s-%d-%s" % (repo, number, mode)
         launch(name, TOOLS, render(mode, org=ORG, repo=repo, number=number, base=base, head=head), where)
         log("seeded %s (%s..%s)" % (name, base[:9], head[:9]))
@@ -210,10 +247,15 @@ def main(argv):
         elif argv[:1] == ["seed"]:
             sweep()
             seed(argv[1], int(argv[2]))
+        elif argv[:1] == ["new"]:
+            sweep()
+            for number in new_prs(argv[1]):
+                seed(argv[1], number)
         else:
-            for repo, number in opened_prs(json.load(sys.stdin)):
+            repo = pr_repo(json.load(sys.stdin))
+            if repo:
                 # detached, so the session that opened the PR doesn't wait on it
-                subprocess.Popen([sys.executable, __file__, "seed", repo, str(number)], start_new_session=True,
+                subprocess.Popen([sys.executable, __file__, "new", repo], start_new_session=True,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception as error:
         log("%s failed: %r" % (" ".join(argv) or "hook", error))
