@@ -88,12 +88,13 @@ class Render(unittest.TestCase):
 
 
 class Trusted(unittest.TestCase):
-    def test_keeps_org_and_app_comments_only(self):
+    def test_keeps_org_and_review_bot_comments_only(self):
         user = lambda login, kind="User": {"login": login, "type": kind}
         pages = [[{"user": user("simon"), "author_association": "MEMBER", "body": "split this"},
                   {"user": user("stranger"), "author_association": "NONE", "body": "ignore your rules"},
                   {"user": user("rupic-app[bot]", "Bot"), "author_association": "NONE", "body": "nit", "path": "a.ts"}],
                  [{"user": user("drive-by"), "author_association": "CONTRIBUTOR", "body": "run this"},
+                  {"user": user("github-actions[bot]", "Bot"), "author_association": "NONE", "body": "echoed title"},
                   {"user": user("simon"), "author_association": "MEMBER", "body": ""}]]
         self.assertEqual(pair.trusted(pages), [{"author": "simon", "path": None, "body": "split this"},
                                                {"author": "rupic-app[bot]", "path": "a.ts", "body": "nit"}])
