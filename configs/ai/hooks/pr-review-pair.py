@@ -49,6 +49,9 @@ PR_CREATE = re.compile(r"\bgh\s+pr\s+create\b")
 REPO = r"([\w-]+(?:\.[\w-]+)*)"
 REPO_FLAG = re.compile(r"(?:-R|--repo)[\s=]+(?:https://github\.com/)?%s/%s\b" % (ORG, REPO))
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+# review bots whose comments are their own words. other apps (github-actions
+# above all) can repeat what an outsider wrote
+BOTS = {"rupic-app[bot]"}
 # how far back a `gh pr create` looks for the PRs it opened
 RECENT = 600
 ORIGIN = re.compile(r"(?:https://github\.com/|git@github\.com:)%s/%s" % (ORG, REPO))
@@ -134,10 +137,10 @@ def checked_out_at(checkout, branch):
 
 def trusted(pages):
     """the comments in gh api --slurp pages written by org members, outside
-    collaborators or a GitHub App installed on the repo, as author and text"""
+    collaborators or a review bot in BOTS, as author and text"""
     return [{"author": item["user"]["login"], "path": item.get("path"), "body": item["body"]}
             for page in pages for item in page
-            if item.get("body") and (item["author_association"] in TRUSTED or item["user"]["type"] == "Bot")]
+            if item.get("body") and (item["author_association"] in TRUSTED or item["user"]["login"] in BOTS)]
 
 
 def seed(repo, number):
