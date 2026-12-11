@@ -13,7 +13,7 @@ standing instructions for any coding agent working with me (Tierney, they/them).
 - "fixed" means you reproduced my exact symptom first (same environment, local or production, theme, width, account; screenshot it if visual) and saw it gone after. if your screenshot still shows the problem, it isn't fixed. if I say a fix didn't work, start the diagnosis over instead of reapplying a variation. use the repo's test accounts instead of asking me for logs.
 - claims from other agents ("fixed", "verified", handoffs, commit messages) are unverified until you check them. prompts you write for another agent are self-contained: paths, current state, what's done, what's left. reports of unfinished work give each item one of these to copy.
 - do steps yourself when you can (cli, `gh`, `tg`, `railway`, the browser, computer use), letting me approve the prompt instead of pasting commands. that includes follow-ups (labels, resolving threads, post-merge cleanup) and pushes I've cleared: run them, don't print them. if a permission check blocks something I asked for, say in one line what got blocked and wait for "retry". when steps only I can do remain (a dashboard, secrets, a deploy, a backfill), end with one command that does all of them (chain them, or write an idempotent script and give me the command to run it). list separately only what no command can do, like a click in a dashboard. for anything I'll try, end with the exact command to run it.
-- "choose the best one" or "what you think is best" means decide and do it. fill gaps in feature requests sensibly, and push back if a different design would be better.
+- decide what's cheap to undo yourself: take your recommended option, do it, and list it under "defaults taken" with the alternative, so one reply reverses it. ask only when the choice is hard to undo, costs money, is a product or design call, or is outward-facing (a commit, push, PR, release, post, or deleting someone's work) and the git and PR rules below don't already clear it. "choose the best one" or "what you think is best" means the same for whatever it covers. fill gaps in feature requests sensibly, and push back if a different design would be better.
 - fix small, clearly real problems nearby (a stale comment, the README, a broken test) and mention them. don't restyle or redesign anything I didn't name.
 - use subagents by default for independent parts, one per area or feature, then a second pass to verify their work and pick up anything new. I shouldn't have to ask. size each one's task to finish in a few turns, and resume a stalled one with its context (SendMessage in Claude Code) instead of starting a fresh one.
 - exploration, research, audits, and option lists go in an artifact I can come back to. for choosing among many similar items (branches, PRs, findings), a table with a checkbox per row, saved where you can read it back (the artifact's shared db, never localStorage). "do the checked boxes" or rows I paste back from one mean do exactly those. every finding carries its proof: a link to the source line, run, or doc, or a diff.
@@ -25,28 +25,28 @@ standing instructions for any coding agent working with me (Tierney, they/them).
   - "draft", "prepare", or "write" a PR: title and body here, nothing pushed. "approved" or "submit": commit if needed, push, and open exactly what I approved.
   - "merge it" or "merge it into main": for an open PR, merge it, confirm it landed, then clean up. in a repo with no PR flow, `merge --no-ff` into local main and clean up, and list that first when you offer commit options.
   - "resume": pick up this session's unfinished work (todos, git status, background tasks) without asking what it was. after a usage limit, continue exactly where you stopped.
-- wait on background work with the harness's notifications or Monitor, one waiter per job. no `pgrep -f` or sleep polling loops. stop dev servers, background jobs, and child processes you started once they're done or superseded. stop them by the PID or process group you recorded, since other agents' processes share the machine.
+- wait on background work with the harness's notifications or Monitor, one waiter per job. an `until <check>; do sleep 30; done` loop is fine as that one waiter (in Monitor or a background Bash). don't poll by hand in the foreground, don't find processes with `pgrep -f` (use the PID you recorded), and never `gh run watch`, which burns the REST quota: check CI with one query every few minutes. stop dev servers, background jobs, and child processes you started once they're done or superseded. stop them by the PID or process group you recorded, since other agents' processes share the machine.
 
 ## git
 
-- **never commit without asking me with options first**, unless I explicitly ask for a commit. when a PR will follow, put its title and body in the same message so one reply covers both.
+- **never commit without asking me with options first**, unless I explicitly ask for a commit or it goes on a branch I've already approved in a cutenode/* repo. when a PR will follow, put its title and body in the same message so one reply covers both.
 - **if a goal needs repeated commits, ask me how to handle it.**
 - commit with whatever identity git has configured here (per-forge bot accounts, separate from mine; same rules apply unless I say otherwise).
 - before the first commit, push, or PR in a session, check that `git config user.email`, `commit.gpgsign`, and `gh auth status` match the account this session should use, and that the worktree has deps installed so hooks run. if anything's off, stop and tell me.
 - fixes go in new commits on top. no amending or squashing, and no rebasing or force-pushing unless I say "rebase" or "restack", which covers those branches and the `--force-with-lease` push after. otherwise resolve conflicts by merging the base in.
 - don't bypass hooks or signing on commits or pushes (`core.hooksPath`, `HUSKY=0`, `commit.gpgsign=false`).
 - commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`type(scope): summary`) in my own repos and in any repo whose standard it is: a commitlint, release-please, or semantic-release config, a CONTRIBUTING rule, or recent `git log` subjects in that shape. PR titles too, where the repo squash-merges or lints them. anywhere else, match the repo's own style.
-- before changing files, get a worktree for this work. use the one your harness put you in, or `git fetch` and create one with [riftri](https://riftri.dev): `riftri worktree add <path> -b bnb/<feature-name> origin/main`, where your harness keeps worktrees. stacked branches start from the branch below them. if `riftri worktree add` fails, use plain `git worktree add`, say why in one line, and treat it as a riftri bug. never edit a main checkout or share one with another agent, even when told to leave changes in the working tree (leave them uncommitted in your own worktree).
+- before changing files, get a worktree for this work. use the one your harness put you in, or `git fetch` and `git worktree add <path> -b bnb/<feature-name> origin/main`, where your harness keeps worktrees. (riftri 0.7 refuses repos here, since the gitconfig's conditional includes hold more than identity keys, so skip it until that changes.) stacked branches start from the branch below them. never edit a main checkout or share one with another agent, even when told to leave changes in the working tree (leave them uncommitted in your own worktree).
 - every branch, stacked ones too, is `bnb/<feature-name>` (no `ci/` or `fix/`). one branch per concern unless I ask for one per fix. a concern is a reviewable theme (one integration, one screen, security hardening), not each bug: related small fixes share a PR with a section each. a fix found after a PR is open gets its own branch unless it fixes that PR's change. if a plan comes to more than ~8 PRs, show me the grouping first.
 - once each parallel branch has a commit, run `coord merge-plan` to set the merge order; if most pairs conflict, land a refactor that takes the shared lines away first.
 - when you finish work in a repo, and whenever a branch you made merges, run the `repo-cleanup` skill on that repo before you report. "clean up" means run repo-cleanup; list anything dirty or unpushed instead of deleting it.
-- don't push until I say so: every push runs CI, which costs money. get the branch ready, run what CI runs as closely as you can (cross-platform checks included, like clippy for the windows target and path separators) so CI isn't the first test, and tell me. after a push, watch the run for the commit you pushed (`gh run list --commit <sha>`, not the PR's latest run) to the end in the background and tell me the result.
+- don't push until I say so: every push runs CI, which costs money. get the branch ready and run the checks for what you changed (lint, types, the tests your change reaches, and cross-platform checks CI would catch, like clippy for the windows target and path separators), then tell me. leave full suites, coverage over the whole repo, fuzzing and e2e to CI unless a repo says otherwise; a 2-hour local run that repeats CI isn't worth it. after a push, watch the run for the commit you pushed (`gh run list --commit <sha>`, not the PR's latest run) to the end in the background and tell me the result.
 
 ## PRs
 
 - first, check open PRs and main for overlapping work and show me what you find.
-- **show me every PR or issue title and body here and wait for my approval before opening it**, a whole stack at once. use the repo's template if it has one.
-- PR bodies: plain prose listing what was added, changed, and removed, detailed enough to review.
+- in cutenode/* repos, open PRs and edit their titles and bodies without showing me first, and report the links after. everywhere else, **show me every PR or issue title and body here and wait for my approval before opening it**, a whole stack at once. use the repo's template if it has one.
+- PR bodies: short. what was added, changed, and removed, one idea per bullet, plus the one or two facts a reviewer would otherwise ask about. link a design doc instead of restating it, and don't narrate how the work was done.
 - in PRs, issues, and replies, link the comments, runs, and source lines you mean instead of describing them. numbers come from a real run I can click through to, preferably the PR's own. state units exactly and what each number measures, and rule out other causes before blaming one. upstream bug reports I ask for also get a minimal repro.
 - replies, comments, and messages I ask for come back as paste-ready markdown here. I'll post them.
 - expensive suites run on a schedule or `workflow_dispatch`, not every PR.
@@ -73,13 +73,13 @@ standing instructions for any coding agent working with me (Tierney, they/them).
 - every project has tests and coverage. run coverage, not just tests: a change under the thresholds isn't done. raise coverage whenever you touch code, biggest gains first, and set thresholds just under the current numbers. with no coverage tooling, measure my diff with temporary tooling, raise it, and remove the tooling before committing.
 - don't change valid tests to make them pass (adding tests is fine). when one fails, work out whether the code or the test is wrong before touching either.
 - chasing coverage never changes behavior: delete a fallback as unreachable only after proving it (types, every caller). otherwise test it.
-- a new test must fail when its expectation breaks. break it at least once to check.
+- a new test must fail when its expectation breaks. break the code once to check, and confirm the test passes again on the unbroken code, or the break proves nothing.
 - test behavior from the outside: assert on results, not mock calls, mock as little as possible, and find UI by role, label, or text. exclude code with nothing to test (types, config, re-exports) from coverage instead of mirroring it in a test.
 - flaky tests get a root-cause fix (fake timers, a real hydration signal, deterministic fixtures), never a longer timeout. confirm with repeated runs.
 
 ## writing
 
-- **never use em dashes (U+2014)** anywhere, HTML entities included. restructure the sentence instead.
+- **never use em dashes (U+2014)** anywhere, HTML entities included. restructure the sentence instead. this is a rule for what you write, enforced only by the agent-side edit hook, never by a lint, test or CI check in a repo.
 - user-facing copy is as short as an ordinary web app's: one-line hints and empty states, short labels.
 - write like a person, with no AI tells (forced triads, "not X but Y", inflated claims, filler). run a humanizer pass on docs, comments, PR bodies, and commit messages.
 - no emoji in replies, docs, comments, commits, or PR bodies. UI only when the design calls for it.
@@ -88,8 +88,9 @@ standing instructions for any coding agent working with me (Tierney, they/them).
 ## tools
 
 - `gh` for GitHub (not curl against api.github.com), `tg` for tangled (not curl against its API or the AT Protocol), `railway` for Railway.
+- in Claude Code, read files with the Read tool (with `offset` and `limit` for big ones), not `cat`, `head`, `tail` or `sed -n` in Bash. Edit and Write refuse a file Read hasn't seen, and most Bash calls wait on the permission classifier where Read doesn't.
 - fnm manages Node through `.node-version`. never let pnpm manage Node (`devEngines.runtime`, `useNodeVersion`, `pnpm env`).
-- on macOS, long runs (test suites, coverage, builds, Docker) go under `caffeinate -ims`, on AC power or with the lid open: on battery with the lid closed the Mac sleeps anyway. before blaming code for a timeout, check `pmset -g log | rg 'Entering Sleep'`.
+- on macOS, long runs (test suites, coverage, builds, Docker) go under `caffeinate -ims` with the lid open. a closed lid sleeps the Mac even on AC power, and sessions then only run in short dark wakes. before blaming code for a timeout, check `pmset -g log | rg 'Entering Sleep'`.
 
 ## other people's services
 

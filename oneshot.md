@@ -59,7 +59,7 @@ no `python3`, `git` or `git-lfs` from brew here: apt already provides them. `fnm
 
 ### pnpm globals (both platforms)
 
-`PNPM_GLOBALS` in [setup/lib/common.sh](./setup/lib/common.sh). `riftri` is the CLI my agents make worktrees with. `vercel` is the Vercel CLI, from pnpm because brew only has it as a macOS cask, and this covers linux too. `@yarnpkg/cli-dist` is Yarn 4, as `yarn`. brew's `yarn` formula is Yarn 1, corepack is being dropped from Node.js, and `npm i -g` would tie it to whichever node version was active at the time, so it goes in pnpm's global directory instead, which no node version owns. it lands in `$PNPM_HOME/bin`, which [configs/zsh/pnpm/pnpm.sh](./configs/zsh/pnpm/pnpm.sh) puts on `$PATH` (instead of letting `pnpm setup` edit `~/.zshrc`).
+`PNPM_GLOBALS` in [setup/lib/common.sh](./setup/lib/common.sh). `vercel` is the Vercel CLI, from pnpm because brew only has it as a macOS cask, and this covers linux too. `@yarnpkg/cli-dist` is Yarn 4, as `yarn`. brew's `yarn` formula is Yarn 1, corepack is being dropped from Node.js, and `npm i -g` would tie it to whichever node version was active at the time, so it goes in pnpm's global directory instead, which no node version owns. it lands in `$PNPM_HOME/bin`, which [configs/zsh/pnpm/pnpm.sh](./configs/zsh/pnpm/pnpm.sh) puts on `$PATH` (instead of letting `pnpm setup` edit `~/.zshrc`).
 
 two things to know about it:
 

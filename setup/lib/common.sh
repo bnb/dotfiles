@@ -559,10 +559,9 @@ cargo_install_batch() {
 # is Yarn 4: brew only has Yarn 1, corepack is being dropped from Node.js, and
 # `npm i -g` lives inside one node version and vanishes the moment fnm/nvm/asdf
 # switches to another. pnpm's global directory doesn't belong to any node
-# version, and its shims run whichever `node` is on $PATH. riftri is the CLI
-# my agents make worktrees with (configs/ai/instructions.md). vercel is the
+# version, and its shims run whichever `node` is on $PATH. vercel is the
 # Vercel CLI, from here because brew only has it as a macOS cask.
-PNPM_GLOBALS="@yarnpkg/cli-dist riftri vercel"
+PNPM_GLOBALS="@yarnpkg/cli-dist vercel"
 
 # usage: pnpm_global_install_batch @yarnpkg/cli-dist
 #
@@ -613,7 +612,7 @@ pnpm_global_install_batch() {
 # symlinks it into ~/.claude/skills. DO_NOT_TRACK turns off the CLI's telemetry
 # and its third-party security-audit lookups. `source@skill` installs just that
 # one skill from a repo that ships many.
-AGENT_SKILLS="blader/humanizer dmmulroy/anti-slop assistant-ui/riftri dubzzz/fast-check@javascript-testing-expert
+AGENT_SKILLS="blader/humanizer dmmulroy/anti-slop dubzzz/fast-check@javascript-testing-expert
   mattpocock/skills@domain-modeling mattpocock/skills@grilling mattpocock/skills@grill-with-docs pbakaus/impeccable
   blacktop/dotfiles@ratatui-tui evlog.dev@review-logging-patterns"
 
@@ -1111,9 +1110,10 @@ if os.path.islink(path) and os.path.realpath(path) == os.path.realpath(ours):
 # cargo clean rule that also allowed --target-dir anywhere, a graphql rule
 # that allowed any query mentioning resolveReviewThread, and the forced
 # worktree removal rules, which also refused the scratch worktrees
-# no-forced-git.py lets through
+# no-forced-git.py lets through, and the ask on every push, now only force
+# pushes and pushes to main
 RETIRED = {
-    "ask": ["Bash(git worktree add *)"],
+    "ask": ["Bash(git worktree add *)", "Bash(git push *)"],
     "deny": [
         "Agent(isolation:worktree)",
         "Bash(git worktree remove *--force*)",
@@ -1178,8 +1178,8 @@ PY
 }
 
 # Settings that enforce what instructions.md leaves to settings and hooks: no
-# attribution lines, none of Claude Code's own git instructions, pushes asking
-# first, cleanup, commit, and merge steps that don't, my auto mode
+# attribution lines, none of Claude Code's own git instructions, force pushes
+# and pushes to main asking first, cleanup, commit, and merge steps that don't, my auto mode
 # environment, my plugins, and hooks refusing em dashes, secret reads, forced
 # cleanup or hook-skipping commits, pkill or killall, dismissing code scanning
 # alerts, and committing or writing to GitHub as the wrong account

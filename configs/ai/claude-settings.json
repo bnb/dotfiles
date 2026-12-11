@@ -4,6 +4,7 @@
     "pr": ""
   },
   "includeGitInstructions": false,
+  "autoCompactWindow": 300000,
   "permissions": {
     "allow": [
       "Bash(git worktree remove *)",
@@ -27,7 +28,16 @@
       "Edit(~/.claude/jobs/**)"
     ],
     "ask": [
-      "Bash(git push *)"
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(git -C * push *--force*)",
+      "Bash(git -C * push -f*)",
+      "Bash(git -C * push * -f*)",
+      "Bash(git -C * push * main)",
+      "Bash(git -C * push *:main)"
     ],
     "deny": [
       "Bash(git commit *--no-verify*)",
@@ -65,12 +75,12 @@
       "### User-specific",
       "**Primary use of Claude Code**: software development on my own projects, following ~/.claude/CLAUDE.md",
       "**Trusted repo**: the repo the session started in and its remotes. In a public repo only that repo's own work belongs in commits, and secrets never do",
-      "**Org-specific CLIs**: riftri (worktrees), railway, tg (tangled), gh, clauth, wrangler, vercel",
+      "**Org-specific CLIs**: railway, tg (tangled), gh, clauth, wrangler, vercel",
       "**Standing workflow in my own repos**: agents work on `bnb/*` branches in worktrees under `.claude/worktrees/`, commit there, merge a finished branch into local `main` with `git merge --no-ff`, open the PRs I approved, merge a PR when I say so, and remove merged worktrees and branches afterward. In bnb/* and cutenode/* repos these are routine steps I ask for, not changes to shared resources"
     ],
     "allow": [
       "$defaults",
-      "Bash(riftri worktree add:*)",
+      "Cleared pushes: pushing a `bnb/*` branch (or deleting a scratch branch the session pushed) in bnb/*, cutenode/* and my tangled repos is routine once I've cleared it, in chat, by approving its PR, or under the merge coordinator's rules. A push I haven't cleared, a force push without my `rebase` or `restack`, and any push to `main` are not covered",
       "Answered Options: agents end messages with numbered questions and lettered options, and I answer tersely (`2.a`, `1.a 2.b`, `a`, `approved`, `submit`, `merge it`, `do those merges`, `retry`, `continue`). In my own repos (bnb/*, cutenode/*, my tangled repos, and their worktrees), that reply is my explicit request for exactly the action, target, and specifics the chosen option or the agent's previous message named, and meets the [named+specifics] bar for it (a commit, a local merge into main, opening or merging a PR, resolving review threads on a PR I asked the agent to work on, a release edit) as if I had typed it out. It covers nothing the option didn't name, and `retry` covers only the action that was just denied"
     ],
     "soft_deny": [
