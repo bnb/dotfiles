@@ -81,6 +81,49 @@ class Seed(Isolated):
         self.assertFalse((pair.REPORTS / "demo-1").exists())
 
 
+class Judge(Isolated):
+    def reports(self, *names):
+        folder = pair.REPORTS / "demo-1"
+        folder.mkdir(parents=True)
+        for name in names:
+            (folder / name).write_text("x")
+        return folder
+
+    def refuse_calls(self):
+        def refuse(*args, **kwargs):
+            raise AssertionError("judge ran %r" % (args,))
+        saved, pair.run = pair.run, refuse
+        self.addCleanup(setattr, pair, "run", saved)
+
+    def test_waits_for_both_reviews(self):
+        self.refuse_calls()
+        folder = self.reports("blind.md")
+        pair.judge("demo-1")
+        self.assertFalse((folder / "judge.started").exists())
+
+    def test_starts_once(self):
+        self.refuse_calls()
+        self.reports("blind.md", "context.md", "judge.started")
+        pair.judge("demo-1")
+
+    def test_prompt_fills_every_field(self):
+        text = pair.prompt("judge.md").format(
+            org="assistant-ui", repo="demo", number=1, base="b", head="h", where="/w", branch="bnb/x",
+            start="s", next_step="push", judge_report="/r/judge.md", context_report="/r/context.md",
+            blind_report="/r/blind.md")
+        self.assertNotIn("{", text)
+        self.assertIn("/r/context.md and /r/blind.md", text)
+
+
+class CheckedOutAt(Isolated):
+    def test_finds_the_worktree_holding_a_branch(self):
+        run = repo_at(pair.CODE / "demo", "git@github.com:assistant-ui/demo.git")
+        where = pair.CHECKOUTS / "demo-feature"
+        run("worktree", "add", "-q", "-b", "bnb/feature", str(where))
+        self.assertEqual(Path(pair.checked_out_at(pair.CODE / "demo", "bnb/feature")).resolve(), where.resolve())
+        self.assertIsNone(pair.checked_out_at(pair.CODE / "demo", "bnb/other"))
+
+
 class Sweep(Isolated):
     def test_collects_only_finished_reviews(self):
         run = repo_at(pair.CODE / "demo", "git@github.com:assistant-ui/demo.git")
