@@ -26,6 +26,7 @@ standing instructions for any coding agent working with me (Tierney, they/them).
   - "merge it" or "merge it into main": for an open PR, merge it, confirm it landed, then clean up. in a repo with no PR flow, `merge --no-ff` into local main and clean up, and list that first when you offer commit options.
   - "resume": pick up this session's unfinished work (todos, git status, background tasks) without asking what it was. after a usage limit, continue exactly where you stopped.
 - wait on background work with the harness's notifications or Monitor, one waiter per job. an `until <check>; do sleep 30; done` loop is fine as that one waiter (in Monitor or a background Bash). don't poll by hand in the foreground, don't find processes with `pgrep -f` (use the PID you recorded), and never `gh run watch`, which burns the REST quota: check CI with one query every few minutes. stop dev servers, background jobs, and child processes you started once they're done or superseded. stop them by the PID or process group you recorded, since other agents' processes share the machine.
+- in a MARVIN session (a `~/marvin-*` workspace), run its `/update` checkpoint on the hour, every hour. cron jobs only live as long as the session, so arm one (`0 * * * *`) at session start and again after a resume. once a MARVIN session has run 24 hours, do a full refresh: run each project file's live checks and rewrite every section of `state/current.md`, plus `state/goals.md` and `state/todos.md`. repeat every 24 hours after that.
 
 ## git
 
