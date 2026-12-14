@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { fill, loadBacklog, readItems } from './backlog.ts';
+import { fixBriefFields } from './brief.ts';
 import { capacity, diskFreeGiB } from './capacity.ts';
 import { fitHour, forecast, readFilters } from './ci.ts';
 import { loadConfig } from './config.ts';
@@ -151,8 +152,7 @@ const commands: Record<string, () => Promise<void> | void> = {
 		if (values.fix) {
 			const pr = snapshot(run, config.repo, config.base).prs.find((p) => p.number === Number(values.id?.replace(/^#/, '')));
 			if (!pr) throw new Error(`#${values.id} isn't an open PR`);
-			const fields = { pr: pr.number, fix: values.fix, branch: pr.headRefName, prBase: pr.baseRefName, title: pr.title, failing: pr.failing.join(', ') || 'none' };
-			return console.log(fill(readFileSync(config.briefs.fix, 'utf8'), { ...common, ...fields }));
+			return console.log(fill(readFileSync(config.briefs.fix, 'utf8'), { ...common, ...fixBriefFields(pr, values.fix) }));
 		}
 		// Any backlog item, ranked or not: MARVIN may start one the ranking holds back.
 		const item = readItems(config.backlog).find((i) => String(i[config.backlog.idField]) === values.id);
