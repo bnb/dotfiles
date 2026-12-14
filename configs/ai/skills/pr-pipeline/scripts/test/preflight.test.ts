@@ -40,7 +40,7 @@ describe('evaluate', () => {
 });
 
 describe('runChecks and facts on a real repo', () => {
-	it('runs commands, fails a dirty regen, and leaves heavy ones for a slot', () => {
+	it('runs commands, fails a dirty regen, and leaves heavy ones for a slot', async () => {
 		const git = repo();
 		const base = commit(git, { 'a.rs': 'fn a() {}\n' });
 		remote(git, 'main', base);
@@ -54,8 +54,8 @@ describe('runChecks and facts on a real repo', () => {
 			{ id: 'note', kind: 'note', class: 'other', text: 'look' },
 		];
 		const f = facts(git, 'origin/main', 'HEAD', 'main');
-		expect(f).toEqual({ files: ['a.rs'], messages: ['feat: b\n\nBudget-Raise: x\n\nCo-Authored-By: y'], stacked: false });
-		const results = runChecks(run, evaluate(run, f), git, { heavy: false });
+		expect(f).toMatchObject({ files: ['a.rs'], messages: ['feat: b\n\nBudget-Raise: x\n\nCo-Authored-By: y'], stacked: false });
+		const results = await runChecks(run, evaluate(run, f), git, { heavy: false });
 		expect(results.map((r) => r.status)).toEqual(['pass', 'fail', 'fail', 'todo', 'todo']);
 		expect(results[3]?.detail).toMatch(/needs a slot/);
 		expect(facts(git, 'origin/main', 'HEAD', 'dev').stacked).toBe(true);

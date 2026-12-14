@@ -12,23 +12,26 @@ export interface LocalBranch {
 	conflicts: string[];
 }
 
+/** Commits on `branch` that no remote-tracking ref has, whatever its upstream setting says. */
+export const unpushed = (git: Git, branch: string): number =>
+	Number(git.out('rev-list', '--count', branch, '--not', '--remotes').trim());
+
 /**
- * Local branches with commits nobody has pushed: no upstream and ahead of main, or ahead of their
- * upstream. Only those committed within `days`, newest first, at most `limit`.
+ * Local branches with commits no remote has. Only those committed within `days`, newest first, at
+ * most `limit`.
  */
 export function localReady(git: Git, config: RepoConfig, snap: Snapshot, days = 14, limit = 20): LocalBranch[] {
 	const main = `origin/${config.base}`;
 	const cutoff = Date.now() / 1000 - days * 86_400;
 	const pushedHeads = new Set(snap.prs.map((p) => p.headRefOid));
 	return git
-		.out('for-each-ref', '--sort=-committerdate', '--format=%(refname:short)\t%(upstream:short)\t%(upstream:track)\t%(committerdate:unix)\t%(objectname)', 'refs/heads')
+		.out('for-each-ref', '--sort=-committerdate', '--format=%(refname:short)\t%(committerdate:unix)\t%(objectname)', 'refs/heads')
 		.split('\n')
 		.filter(Boolean)
 		.map((line) => line.split('\t'))
-		.filter(([name, upstream, track, date, sha]) => {
+		.filter(([name, date, sha]) => {
 			if (!name || name === config.base || Number(date) < cutoff || pushedHeads.has(sha ?? '')) return false;
-			const unpushed = upstream ? (track ?? '').includes('ahead') : !git.isAncestor(name, main);
-			return unpushed;
+			return unpushed(git, name) > 0;
 		})
 		.slice(0, limit)
 		.map(([name = '']) => {
@@ -40,5 +43,21 @@ export function localReady(git: Git, config: RepoConfig, snap: Snapshot, days = 
 				risk: conflicts.length * config.risk.conflict,
 				conflicts,
 			};
+		});
+}
+
+/**
+ * Local branches with nothing unpushed that sit behind their origin branch: a stale local ref, not
+ * work to push.
+ */
+export function staleRefs(git: Git, config: RepoConfig): string[] {
+	return git
+		.out('for-each-ref', '--format=%(refname:short)', 'refs/heads')
+		.split('\n')
+		.filter((name) => name && name !== config.base)
+		.filter((name) => {
+			const remote = `refs/remotes/origin/${name}`;
+			const hasRemote = git.exec('git', ['rev-parse', '--verify', '--quiet', remote], git.dir).status === 0;
+			return hasRemote && git.sha(name) !== git.sha(remote) && unpushed(git, name) === 0;
 		});
 }

@@ -15,7 +15,7 @@ Issue context: stream {{stream}}, wave {{wave}}, size {{size}}. Proof or source:
 
 ## Before you call it ready-local
 
-Run `node {{skillDir}}/scripts/src/cli.ts preflight --config {{configPath}} --worktree <your worktree> --run --record` and fix every `fail`. Its `todo` lines are heavy checks or notes: do the notes, and ask for a slot for the heavy ones. Paste the output in your report.
+Run `node {{skillDir}}/scripts/src/cli.ts preflight --config {{configPath}} --worktree <your worktree> --title "<PR title>" --body <PR body file> --run --record` and fix every `fail`. Its `todo` lines are heavy checks or notes: do the notes, and ask for a slot for the heavy ones. Paste the output in your report.
 
 ## Hard rules
 

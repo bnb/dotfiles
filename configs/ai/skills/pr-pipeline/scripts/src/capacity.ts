@@ -22,16 +22,18 @@ export function diskFreeGiB(exec: Runner, path: string): number {
 }
 
 /**
- * A stream is a branch being built (or blocked while building): it has a builder session.
+ * A stream is a branch being built (or blocked while building) whose builder is still alive, when
+ * `live` can tell (live.ts); a dead builder frees its stream.
  * Branches waiting on CI or review don't count, as in the work-in-flight-cap rule.
  */
 export function capacity(
 	config: RepoConfig,
 	branches: Iterable<BranchState>,
 	diskGiB: number,
-	opts: { slow: boolean; heavyInUse: number; queueWaitHours?: number }
+	opts: { slow: boolean; heavyInUse: number; queueWaitHours?: number; live?: (b: BranchState) => boolean }
 ): Capacity {
-	const streams = [...branches].filter((b) => b.state === 'building' || b.before === 'building').length;
+	const building = [...branches].filter((b) => b.state === 'building' || b.before === 'building');
+	const streams = opts.live ? building.filter(opts.live).length : building.length;
 	const cap = opts.slow ? config.capacity.wipCapSlow : config.capacity.wipCap;
 	const heavyFree = Math.max(0, config.capacity.heavySlots - opts.heavyInUse);
 	let hold: string | undefined;

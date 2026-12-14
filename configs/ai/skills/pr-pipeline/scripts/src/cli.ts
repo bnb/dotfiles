@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
-import { fill, loadBacklog } from './backlog.ts';
+import { fill, loadBacklog, readItems } from './backlog.ts';
 import { capacity, diskFreeGiB } from './capacity.ts';
 import { fitHour, forecast, readFilters } from './ci.ts';
 import { loadConfig } from './config.ts';
@@ -11,11 +11,13 @@ import { changes, snapshot } from './gh.ts';
 import { Git, run } from './git.ts';
 import { beat, check, heartbeatAge, readSeen, writeSeen } from './landing.ts';
 import { asLessons, learn, nextLessonNumber } from './learn.ts';
+import { linearClient } from './linear.ts';
+import { liveAgents, liveBuilder, worktrees } from './live.ts';
 import { fold, readLedger, record, render } from './ledger.ts';
 import { newOutcomes } from './outcomes.ts';
 import { plan, renderActions } from './plan.ts';
 import { evaluate, facts, runChecks } from './preflight.ts';
-import { localReady } from './local.ts';
+import { localReady, staleRefs } from './local.ts';
 import type { LedgerEvent, Outcome, RepoConfig, State } from './types.ts';
 
 const { values, positionals } = parseArgs({
@@ -41,6 +43,10 @@ const { values, positionals } = parseArgs({
 		max: { type: 'string', default: '900' },
 		'max-age': { type: 'string', default: '600' },
 		id: { type: 'string' },
+		fix: { type: 'string' },
+		title: { type: 'string' },
+		body: { type: 'string' },
+		reopen: { type: 'string' },
 	},
 });
 
@@ -57,6 +63,7 @@ function caps() {
 	return capacity(config, branches, diskFreeGiB(run, config.capacity.diskPath), {
 		slow: values.slow,
 		heavyInUse: Number(values['heavy-in-use']),
+		live: liveBuilder(liveAgents(run), worktrees(clone)),
 	});
 }
 
@@ -100,13 +107,14 @@ function assess(force: boolean) {
 		config,
 		actions.filter((a) => a.kind === 'push').map((a) => ({ id: a.target, jobs: ready.find((r) => r.branch === a.target)?.jobs ?? 0 }))
 	);
-	return { snap, pass, actions, cap, pushes, untracked };
+	return { snap, pass, actions, cap, pushes, untracked, stale: staleRefs(clone, config) };
 }
 
 function report(result: ReturnType<typeof assess>) {
-	const { snap, cap, pushes, actions, pass, untracked } = result;
+	const { snap, cap, pushes, actions, pass, untracked, stale } = result;
 	console.log(`main ${snap.mainSha.slice(0, 9)}, queue [${snap.queue.join(' ')}], ${snap.prs.length} open PRs`);
 	if (untracked.length) console.log(`${untracked.length} untracked local branches with unpushed commits (not acted on): ${untracked.join(', ')}`);
+	if (stale.length) console.log(`${stale.length} stale local refs, behind origin with nothing unpushed: ${stale.join(', ')}`);
 	console.log(
 		`capacity: ${cap.streams}/${cap.cap} streams, ${cap.freeStreams} free, ${cap.heavyFree} heavy slots free, disk ${cap.diskFreeGiB} GiB${cap.hold ? `; HOLD: ${cap.hold}` : ''}`
 	);
@@ -140,19 +148,39 @@ const commands: Record<string, () => Promise<void> | void> = {
 	brief: () => {
 		const common = { ...config, skillDir: resolve(import.meta.dirname, '../..'), configPath: resolve(values.config ?? '') };
 		if (!values.id) return console.log(fill(readFileSync(config.briefs.pipeline, 'utf8'), common));
-		const pick = backlogPicks().find((p) => p.id === values.id);
-		if (!pick) throw new Error(`${values.id} isn't in the ranked backlog`);
-		const fields = Object.fromEntries(config.backlog.briefFields.map((f) => [f, pick.item[f]]));
-		console.log(fill(readFileSync(config.briefs.builder, 'utf8'), { ...fields, ...common, id: pick.id, title: pick.title }));
+		if (values.fix) {
+			const pr = snapshot(run, config.repo, config.base).prs.find((p) => p.number === Number(values.id?.replace(/^#/, '')));
+			if (!pr) throw new Error(`#${values.id} isn't an open PR`);
+			const fields = { pr: pr.number, fix: values.fix, branch: pr.headRefName, prBase: pr.baseRefName, title: pr.title, failing: pr.failing.join(', ') || 'none' };
+			return console.log(fill(readFileSync(config.briefs.fix, 'utf8'), { ...common, ...fields }));
+		}
+		// Any backlog item, ranked or not: MARVIN may start one the ranking holds back.
+		const item = readItems(config.backlog).find((i) => String(i[config.backlog.idField]) === values.id);
+		if (!item) throw new Error(`${values.id} isn't in the backlog`);
+		const fields = Object.fromEntries(config.backlog.briefFields.map((f) => [f, item[f]]));
+		console.log(fill(readFileSync(config.briefs.builder, 'utf8'), { ...fields, ...common, id: values.id, title: String(item[config.backlog.titleField] ?? '') }));
 	},
-	preflight: () => {
+	preflight: async () => {
 		const worktree = new Git(values.worktree ?? process.cwd());
 		const base = values.base ?? `origin/${config.base}`;
-		const f = facts(worktree, base, 'HEAD', config.base);
+		const [reopenPr, mainCommit] = (values.reopen ?? '').split('@');
+		const reopen = reopenPr && mainCommit ? { pr: Number(reopenPr), mainCommit } : undefined;
+		const f = facts(worktree, base, 'HEAD', config.base, {
+			body: values.body === undefined ? undefined : readFileSync(values.body, 'utf8'),
+			vars: { title: values.title },
+			reopen,
+		});
 		const filters = readFilters(worktree.out('show', `${base}:${config.ci.workflowPath}`));
 		const ci = forecast(config, filters, f.files);
 		let results = evaluate(config.preflight, f);
-		if (values.run) results = runChecks(config.preflight, results, worktree, { heavy: values.heavy });
+		const key = process.env.LINEAR_API_KEY;
+		if (values.run)
+			results = await runChecks(config.preflight, results, worktree, {
+				heavy: values.heavy,
+				openChildren: key ? linearClient(key) : undefined,
+				repo: config.repo,
+				reopen,
+			});
 		console.log(`CI: ${ci.jobs} jobs (${ci.filters.join(', ')}), ${ci.poolHours} h of the pool; known risks: ${ci.risks.join(', ') || 'none'}`);
 		for (const r of results.filter((r) => r.status !== 'skipped'))
 			console.log(`${r.status.padEnd(5)} ${r.id} [${r.class}${r.source ? `, ${r.source}` : ''}] ${r.detail}`);

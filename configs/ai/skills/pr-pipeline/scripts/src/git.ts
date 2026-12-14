@@ -7,10 +7,10 @@ export interface RunResult {
 }
 
 /** Runs a command without a shell. Every git and gh call in pr-pipeline goes through one of these. */
-export type Runner = (cmd: string, args: string[], cwd?: string) => RunResult;
+export type Runner = (cmd: string, args: string[], cwd?: string, input?: string) => RunResult;
 
-export const run: Runner = (cmd, args, cwd) => {
-	const out = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+export const run: Runner = (cmd, args, cwd, input) => {
+	const out = spawnSync(cmd, args, { cwd, input, encoding: 'utf8', maxBuffer: 1 << 28 });
 	return { status: out.status ?? 1, stdout: out.stdout ?? '', stderr: out.stderr ?? String(out.error ?? '') };
 };
 
