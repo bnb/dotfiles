@@ -1,0 +1,155 @@
+{
+  "name": "localnetwork",
+  "repo": "cutenode/localnetwork",
+  "clone": "~/GitHub/cutenode/localnetwork",
+  "base": "main",
+  "ciWorkflow": "ci.yml",
+  "stateDir": "~/.claude/coordinator/pr-pipeline/localnetwork",
+  "ownLogins": ["bnb", "botandbang"],
+  "releasePattern": "^(chore\\(release\\)|v\\d+\\.\\d+\\.\\d+$|release/)",
+  "systemPattern": "^ci[(:!]|RUSTSEC|advisory|ruleset|merge queue",
+  "capacity": {
+    "wipCap": 6,
+    "wipCapSlow": 3,
+    "heavySlots": 2,
+    "diskFloorGiB": 40,
+    "diskPath": "/System/Volumes/Data"
+  },
+  "actions": { "concurrentJobs": 20, "jobsPerFullRun": 30, "fullRunsPerHour": 4.8 },
+  "backlog": {
+    "kind": "jsonl",
+    "path": "~/marvin-personal/content/localnetwork/loc-plan/plan.jsonl",
+    "idField": "id",
+    "titleField": "title",
+    "where": { "action": ["build"], "botReady": [true], "state": ["Backlog", "Todo", "Triage"] },
+    "rankBy": [{ "field": "wave" }, { "field": "size", "order": ["XS", "S", "M", "L", "XL"] }],
+    "briefFields": ["stream", "wave", "size", "proof", "note", "part"]
+  },
+  "ci": {
+    "workflowPath": ".github/workflows/ci.yml",
+    "jobCost": {
+      "locallibrary": 17,
+      "locallibrary_coverage": 2,
+      "locallibrary_fuzz": 2,
+      "locallibrary_dist": 3,
+      "web": 12,
+      "web_e2e": 2,
+      "web_docker": 1,
+      "web_lighthouse": 1,
+      "localtoolbox": 3,
+      "atstore": 3,
+      "repo_checks": 3
+    },
+    "defaultCost": 1,
+    "classOf": {
+      "locallibrary": "cross-platform",
+      "locallibrary_coverage": "coverage",
+      "locallibrary_budgets": "budget",
+      "locallibrary_fuzz": "regen",
+      "web": "screenshots",
+      "web_integration": "flaky",
+      "repo_checks": "policy",
+      "repo_checks_md": "regen"
+    }
+  },
+  "risk": {
+    "conflict": 10,
+    "hunkOverlap": 3,
+    "fileOverlap": 1,
+    "hotFile": 2,
+    "perLine": 0.002,
+    "hotFiles": [
+      "pnpm-lock.yaml",
+      "Cargo.lock",
+      "fuzz/Cargo.lock",
+      ".github/workflows/*.yml",
+      ".github/labeler.yml",
+      "tools/budgets/**",
+      "apps/web/src/lib/paraglide/**",
+      "apps/web/messages/*.json",
+      "apps/locallibrary/docs/rpc/**",
+      "**/__screenshots__/**",
+      "**/*.ansi"
+    ]
+  },
+  "preflight": [
+    {
+      "id": "budget-raise-trailer",
+      "kind": "trailer-last-paragraph",
+      "class": "budget",
+      "trailers": ["Budget-Raise"],
+      "source": "LOC-1481, #960"
+    },
+    {
+      "id": "policy",
+      "kind": "run",
+      "class": "policy",
+      "command": ["pnpm", "policy"],
+      "source": "lessons L1"
+    },
+    {
+      "id": "verify-changed",
+      "kind": "run",
+      "class": "coverage",
+      "command": ["pnpm", "verify:changed"],
+      "source": "memory prepush-checks-changed-only"
+    },
+    {
+      "id": "budgets",
+      "kind": "run",
+      "class": "budget",
+      "when": { "globs": ["apps/web/**", "tools/budgets/**", "pnpm-lock.yaml"] },
+      "command": ["node", "tools/budgets/cli.ts", "check", "web"],
+      "heavy": true,
+      "source": "lessons L2"
+    },
+    {
+      "id": "regen",
+      "kind": "run",
+      "class": "regen",
+      "when": { "globs": ["crates/**", "apps/locallibrary/**", "lexicons/**", "apps/web/messages/**"] },
+      "command": ["node", "tools/regen/cli.ts", "post-merge"],
+      "expectClean": true,
+      "heavy": true,
+      "source": "loclib-v010-handoff: regen notes after every merge-up"
+    },
+    {
+      "id": "fuzz-lockfile",
+      "kind": "paired-change",
+      "class": "regen",
+      "when": { "globs": ["Cargo.lock"] },
+      "require": ["fuzz/Cargo.lock"],
+      "source": "merge-coordinator prompt 2026-11-29: docov fuzz/Cargo.lock"
+    },
+    {
+      "id": "windows-clippy",
+      "kind": "note",
+      "class": "cross-platform",
+      "when": { "globs": ["**/*.rs", "**/Cargo.toml", ".cargo/**"] },
+      "text": "pre-push runs Windows clippy on any .rs range: push through web-lane.sh so it gets a heavy slot"
+    },
+    {
+      "id": "stacked-no-ci",
+      "kind": "note",
+      "class": "stacked",
+      "when": { "stacked": true },
+      "text": "stacked layers get no CI until the layer below lands: run the forecast's jobs locally for anything this layer adds (lessons L161)"
+    },
+    {
+      "id": "screenshots",
+      "kind": "note",
+      "class": "screenshots",
+      "when": { "globs": ["apps/web/src/**/*.svelte", "apps/web/src/**/*.css", "packages/ui/**"] },
+      "text": "changes screenshots: check which open approved stacks share these shot folders before queueing (merge-coordinator order)"
+    },
+    {
+      "id": "diagrams-drift",
+      "kind": "note",
+      "class": "regen",
+      "when": { "globs": ["docs/**/*.md", "**/README.md"] },
+      "text": "the diagrams drift check reads committed trees and the PR body: check it on a commit or the merge ref, never a staged tree"
+    }
+  ],
+  "briefs": { "builder": "../templates/builder-brief.md", "pipeline": "../templates/pipeline-brief.md" },
+  "lessonsPath": "~/marvin-personal/content/mega-grill/lessons.md"
+}

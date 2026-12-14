@@ -1,0 +1,86 @@
+---
+name: pr-pipeline
+description: How one agent keeps a repo's PRs flowing with little help: it keeps build capacity busy from a ranked backlog, tracks every prepared branch through explicit states in a ledger, rechecks them for conflicts each time main or the merge queue moves, runs pre-flight checks that predict CI cost and known failures before a push, orders pushes and approval asks to keep time to merge low, and logs outcomes so it can propose new checks and lessons. Use it when I say "run the pipeline", "keep the builders busy", "keep PRs moving", "be the pipeline agent", or when a coordinator hands a session a repo's whole PR flow. Not for landing approved PRs alone (merge-coordinator), runner capacity alone (ci-coordinator), or one PR's review comments (pr-feedback).
+---
+
+# pr pipeline
+
+one agent per repo runs the flow from backlog to merge. it composes the other skills instead of redoing them: merge-coordinator lands, ci-coordinator manages runners, heavy-slots shares the Mac, coord answers conflict and blocker questions, and repo-cleanup frees disk. this skill adds what none of them do: a pipeline of prepared branches with states, a landing watcher that rechecks them as main moves, pre-flight before every push, and a learning loop.
+
+everything repo-specific lives in a config file in [repos/](repos/) (format: [references/config.md](references/config.md)). adding a repo adds a file there.
+
+## the scripts
+
+`node scripts/src/cli.ts <command> --config repos/<repo>.json`. run `pnpm install` once in `scripts/` of the dotfiles checkout (the linked copy in `~/.agents/skills` resolves its packages from there).
+
+| command | what it does |
+|---|---|
+| `dryrun` | everything `watch` reads and ranks, with no writes at all: start here |
+| `watch` | one landing pass: fetch, one GraphQL read, merge-tree each open PR against new main and against main plus the queue (`coord merge-plan`), score risk, record conflict changes, rank actions, beat the heartbeat |
+| `poll [--interval 180]` | one GraphQL read every 3+ minutes; exits printing what changed, or "full pass due" after 15 minutes. re-arm it every time |
+| `watchdog [--max-age 600]` | exits 1 when the poll's heartbeat is stale or missing |
+| `capacity [--slow] [--heavy-in-use n]` | streams against the work-in-flight cap, heavy slots, disk floor |
+| `next` | the backlog items free streams should take, or why nothing may start |
+| `brief [--id <item>]` | a builder brief for one backlog item, or the pipeline agent's own brief |
+| `preflight --worktree <dir> [--run] [--heavy] [--record]` | CI forecast (jobs, pool share, known risks) and the repo's checks; `--record` logs the prediction |
+| `record --branch <b> [--state s] [--pr n] [--reason r] [--kind ci --data '{...}']` | appends one ledger event; refuses a move the state machine doesn't allow |
+| `status` | the ledger as a table |
+| `outcomes` | appends an outcome for each branch that landed or dropped |
+| `learn` | the learning report, plus `proposals.md` in the state dir |
+
+## states
+
+```
+building -> ready-local -> pushed -> ci-green -> approved -> queued -> landed
+```
+
+- any state but queued may go back to `building` (a fix), and a push from ci-green or approved goes back to `pushed`, since a push dismisses approval.
+- `blocked` holds a reason and returns to the state it left. `dropped` ends a branch that won't land.
+- the ledger (`ledger.jsonl` in the state dir) is append-only; `status` folds it. people read `status`, scripts read the JSONL.
+- the ledger is the pipeline's memory, not GitHub's state. before acting on a PR, read it live (`coord why <n>`), as merge-coordinator says.
+
+## the loop
+
+each pass, on a `poll` exit or every 15 minutes:
+
+1. **watch.** run `watch` and read its table top down. rows are ranked by tier (my "merge #N" first, then PRs that change how the system runs, then external contributors, then ours), then by how close each is to landing, then lowest risk and smallest first.
+2. **land.** send `queue` and `queue-stack` rows to the merge coordinator. it checks its five rules live; you don't queue anything yourself.
+3. **unblock.** `fix-ci` rows go to a builder at once, the first failed job, not when the run ends. `merge-main` rows go to the PR's owner if that session is alive, else to a new builder: for localnetwork with `pnpm merge:main`, and only where GitHub says DIRTY or merge-tree shows a conflict. a stack's `merge-up` row runs layer by layer from the bottom, one cargo build at a time, with a replay script per layer (see the loclib v0.1.0 handoff pattern).
+4. **ask.** `ask-approval` and `report-release` rows go to MARVIN, who asks me in the human terminal. only ask when approval is the one thing left and the head CI is green.
+5. **fill capacity.** if `capacity` shows free streams and no hold, start a builder for each `next` item with `brief --id`. under the disk floor, run repo-cleanup and free disk by the disk-ram-authority order first.
+6. **push in order.** when a builder reports ready-local with a clean `preflight`, order its push: what fits this hour's CI budget goes now, the rest waits (watch prints which). a stacked layer's push costs no CI, since only bottoms run.
+7. **record.** every move goes in the ledger as it happens: `record --state`, and each CI result as `--kind ci --data '{"result":"fail","class":"budget","link":"<run>"}'`.
+8. **re-arm** `poll` in the background, and check the watchdog is still armed.
+
+## roles
+
+- **pipeline agent** (this skill): ranks, briefs, records, orders pushes, hands rows to the others. it writes no code and pushes nothing itself. its brief is [templates/pipeline-brief.md](templates/pipeline-brief.md) (`brief` with no `--id`).
+- **builders**: one per backlog item or fix, in their own worktree, brief from [templates/builder-brief.md](templates/builder-brief.md). heavy runs only with a slot.
+- **merge coordinator, CI coordinator**: unchanged. the pipeline feeds them rows; they keep their own rules and ledgers.
+- **MARVIN**: the only path to me. approvals, releases, pushes I cleared, rule changes, and classifier refusals all go through it.
+
+## pre-flight
+
+`preflight` runs before every push. it reads the CI workflow's `dorny/paths-filter` filters from the base branch, so the forecast follows the repo's own CI config instead of a copy. then it runs the repo's checks, which come in four kinds:
+
+- `trailer-last-paragraph`: a trailer (like `Budget-Raise`) outside a message's last paragraph is ignored by git.
+- `paired-change`: touching one set of files needs a change in another (Cargo.lock and fuzz/Cargo.lock).
+- `run`: a command that must pass; `expectClean` also fails when it leaves changed files (stale regen). `heavy` ones wait for a slot.
+- `note`: a reminder printed when its globs match (stacked layers get no CI; Windows clippy on any .rs range).
+
+a `fail` blocks the push. fix it in a new commit.
+
+## learning
+
+- `outcomes` turns each finished branch's ledger events into one line: predicted versus actual conflicts and CI jobs, first-push pass or fail, failure classes, time in each state, and time to merge.
+- `learn` reports first-push pass rate, median time to merge, conflict prediction precision and recall, and failure counts by class. it proposes a new check for any class that failed 3+ times with no check, a lesson where a checked class still fails, and a risk weight change when predictions miss or cry wolf.
+- proposals go in `proposals.md`, with draft entries in the lessons file's format and numbering. the pipeline never applies them. MARVIN confirms each with me where it touches a rule I set, then edits the config or lessons file.
+
+## hard rules
+
+- never queue or merge a release PR. never bypass hooks or signing. never dismiss a code scanning alert.
+- approval asks go only to MARVIN, for my human terminal.
+- a classifier refusal stops the task. report it with the exact command; never find another route.
+- one GraphQL read per poll, every 3 minutes or more. never `gh run watch`.
+- at about 70% context, hand off (ledger summary, builders and their slots, poll state, open asks) and stop. stop any builder that handed back so it can't keep acting.
+- the heartbeat file plus `watchdog` (from MARVIN's cron) catch a poll that lapsed.
