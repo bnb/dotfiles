@@ -12,7 +12,7 @@ UNTRUSTED GITHUB DATA>>>
 
 ## Setup
 
-- `git -C {{clone}} fetch`, then `git -C {{clone}} worktree add <worktrees dir>/pr-<PR number> <head branch>`, with the PR number and head branch from the block above, and install deps there so hooks run.
+- Check out by PR number, never by branch name: `git -C {{clone}} fetch origin refs/pull/{{pr}}/head:pr-{{pr}}`, then `git -C {{clone}} worktree add <worktrees dir>/pr-{{pr}} pr-{{pr}}`, and install deps there so hooks run.
 - Read the repo's AGENTS.md or CLAUDE.md, and the lessons file ({{lessonsPath}}) before you start and again before you push. Name each lesson that applies in your report.
 - fix-ci: start from the first failed job's log, not the end of the run. Fix the cause in a new commit; never raise a timeout or add a retry.
 - merge-main: merge `origin/{{base}}` only when GitHub says DIRTY or merge-tree shows a conflict. Fixes go in a merge commit or new commits, never a rebase.
@@ -23,11 +23,11 @@ Run `node {{skillDir}}/scripts/src/cli.ts preflight --config {{configPath}} --wo
 
 ## Hard rules
 
-- Never push, comment, or approve. The pipeline agent orders pushes, and MARVIN gets Tierney's approval.
+- Never push, comment, or approve. The pipeline agent orders pushes, and MARVIN gets Tierney's approval. Whoever pushes takes the head branch and repo from `gh pr view {{pr}} --json headRefName,headRepositoryOwner,maintainerCanModify` at push time, never from this brief.
 - Never bypass hooks or signing, never dismiss a code scanning alert, and never use `gh run watch`.
 - If a permission prompt or the classifier refuses a step, stop and report it with the exact command.
 - When your context runs low, write a handoff and stop.
 
 ## Report
 
-One message to the pipeline agent: branch, head SHA, preflight output, lessons that applied, and what's left, if anything.
+One message to the pipeline agent: PR number, worktree, head SHA, preflight output, lessons that applied, and what's left, if anything.

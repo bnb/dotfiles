@@ -21,7 +21,7 @@ everything repo-specific lives in a config file in [repos/](repos/) (format: [re
 | `watchdog [--max-age 600]` | exits 1 when the poll's heartbeat is stale or missing |
 | `capacity [--slow] [--heavy-in-use n]` | streams against the work-in-flight cap (only branches whose builder is still running, by `claude agents --json`), heavy slots, disk floor |
 | `next` | the backlog items free streams should take, the latest review's next picks first, or why nothing may start |
-| `brief [--id <item>] [--fix fix-ci\|merge-main]` | a builder brief for any backlog item (ranked or not), a PR-fix brief with `--fix` and a PR number (its GitHub fields are cleaned and fenced off as untrusted data), or the pipeline agent's own brief |
+| `brief [--id <item>] [--fix fix-ci\|merge-main]` | a builder brief for any backlog item (ranked or not), a PR-fix brief with `--fix` and a PR number (its GitHub fields are cleaned and fenced off as untrusted data, and an unsafe branch name refuses the brief), or the pipeline agent's own brief |
 | `preflight --worktree <dir> [--base <ref>] [--title <t>] [--body <file>] [--reopen <pr>@<main-sha>] [--run] [--heavy] [--record]` | CI forecast (jobs, pool share, known risks) and the repo's checks; `--base` is the PR's base for a stacked layer, `--title` and `--body` feed commitlint and the closing-keyword check, `--reopen` checks a merge ref before a close and reopen; `--record` logs the prediction |
 | `record --branch <b> [--state s] [--pr n] [--reason r] [--kind ci --data '{...}']` | appends one ledger event; refuses a move the state machine doesn't allow. give `building` a `--data '{"session":"<agent id>"}'` so `capacity` can tell when its builder is gone |
 | `status` | the ledger as a table |
