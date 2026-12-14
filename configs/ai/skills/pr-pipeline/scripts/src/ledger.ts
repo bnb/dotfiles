@@ -25,6 +25,8 @@ export interface BranchState {
 	reason?: string;
 	since: string;
 	sha?: string;
+	/** The builder session working on it, from a `building` event's `data.session`. */
+	session?: string;
 }
 
 export function canMove(from: State | undefined, to: State): boolean {
@@ -51,6 +53,7 @@ export function fold(events: LedgerEvent[]): Map<string, BranchState> {
 			reason: event.reason,
 			since: event.ts,
 			sha: event.sha ?? current?.sha,
+			session: typeof event.data?.session === 'string' ? event.data.session : current?.session,
 		});
 	}
 	return branches;

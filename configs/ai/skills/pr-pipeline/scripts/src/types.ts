@@ -79,6 +79,10 @@ export interface CheckWhen {
 	globs?: string[];
 	/** The branch is a stacked layer (its base isn't the repo's base). */
 	stacked?: boolean;
+	/** The branch holds a merge commit, or doesn't. */
+	merged?: boolean;
+	/** Match `globs` against the push range (from the remote head) instead of the branch's own diff. */
+	range?: 'push';
 }
 
 export type PreflightCheck = {
@@ -88,7 +92,9 @@ export type PreflightCheck = {
 	source?: string;
 	when?: CheckWhen;
 } & (
-	| { kind: 'run'; command: string[]; expectClean?: boolean; heavy?: boolean }
+	| { kind: 'run'; command: string[]; stdin?: string; expectClean?: boolean; heavy?: boolean }
+	| { kind: 'fixes-open-children'; pattern: string }
+	| { kind: 'merge-ref-ready' }
 	| { kind: 'trailer-last-paragraph'; trailers: string[] }
 	| { kind: 'paired-change'; require: string[] }
 	| { kind: 'note'; text: string }
@@ -127,7 +133,8 @@ export interface RepoConfig {
 	};
 	risk: RiskWeights & { hotFiles: string[] };
 	preflight: PreflightCheck[];
-	briefs: { builder: string; pipeline: string };
+	/** Brief templates: a backlog item's builder, the pipeline agent, and a PR fix (fix-ci, merge-main). */
+	briefs: { builder: string; pipeline: string; fix: string };
 	lessonsPath?: string;
 }
 
@@ -142,6 +149,8 @@ export interface BacklogConfig {
 	rankBy: Array<{ field: string; order?: string[] }>;
 	/** Fields copied into the builder brief. */
 	briefFields: string[];
+	/** The newest review in `dir` lists its next picks under `## <heading>`; they rank first, in order. */
+	picks?: { dir: string; heading: string };
 }
 
 export interface RiskWeights {

@@ -70,9 +70,9 @@ describe('config', () => {
 		expect(expandPath('~/x', '/a')).toBe(join(homedir(), 'x'));
 		expect(expandPath('y', '/a')).toBe('/a/y');
 		expect(expandPath('/z', '/a')).toBe('/z');
-		const full = { ...config(), clone: '~/c', briefs: { builder: 'b.md', pipeline: '/p.md' }, lessonsPath: 'l.md' };
+		const full = { ...config(), clone: '~/c', briefs: { builder: 'b.md', pipeline: '/p.md', fix: 'f.md' }, lessonsPath: 'l.md' };
 		const parsed = parseConfig(JSON.stringify(full), '/etc/repos/x.json');
-		expect(parsed).toMatchObject({ clone: join(homedir(), 'c'), briefs: { builder: '/etc/repos/b.md' }, lessonsPath: '/etc/repos/l.md' });
+		expect(parsed).toMatchObject({ clone: join(homedir(), 'c'), briefs: { builder: '/etc/repos/b.md', fix: '/etc/repos/f.md' }, lessonsPath: '/etc/repos/l.md' });
 		expect(() => parseConfig('{"name":"x"}', 'f')).toThrow(/missing repo/);
 		const dup = { id: 'a', kind: 'note', class: 'other', text: '' };
 		expect(() => parseConfig(JSON.stringify({ ...full, preflight: [dup, dup] }), 'f')).toThrow(/twice/);

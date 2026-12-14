@@ -19,11 +19,11 @@ everything repo-specific lives in a config file in [repos/](repos/) (format: [re
 | `watch` | one landing pass: fetch, one GraphQL read, merge-tree each open PR against new main and against main plus the queue (`coord merge-plan`), score risk, record conflict changes, rank actions, beat the heartbeat |
 | `poll [--interval 180]` | one GraphQL read every 3+ minutes; exits printing what changed, or "full pass due" after 15 minutes. re-arm it every time |
 | `watchdog [--max-age 600]` | exits 1 when the poll's heartbeat is stale or missing |
-| `capacity [--slow] [--heavy-in-use n]` | streams against the work-in-flight cap, heavy slots, disk floor |
-| `next` | the backlog items free streams should take, or why nothing may start |
-| `brief [--id <item>]` | a builder brief for one backlog item, or the pipeline agent's own brief |
-| `preflight --worktree <dir> [--run] [--heavy] [--record]` | CI forecast (jobs, pool share, known risks) and the repo's checks; `--record` logs the prediction |
-| `record --branch <b> [--state s] [--pr n] [--reason r] [--kind ci --data '{...}']` | appends one ledger event; refuses a move the state machine doesn't allow |
+| `capacity [--slow] [--heavy-in-use n]` | streams against the work-in-flight cap (only branches whose builder is still running, by `claude agents --json`), heavy slots, disk floor |
+| `next` | the backlog items free streams should take, the latest review's next picks first, or why nothing may start |
+| `brief [--id <item>] [--fix fix-ci\|merge-main]` | a builder brief for any backlog item (ranked or not), a PR-fix brief with `--fix` and a PR number, or the pipeline agent's own brief |
+| `preflight --worktree <dir> [--base <ref>] [--title <t>] [--body <file>] [--reopen <pr>@<main-sha>] [--run] [--heavy] [--record]` | CI forecast (jobs, pool share, known risks) and the repo's checks; `--base` is the PR's base for a stacked layer, `--title` and `--body` feed commitlint and the closing-keyword check, `--reopen` checks a merge ref before a close and reopen; `--record` logs the prediction |
+| `record --branch <b> [--state s] [--pr n] [--reason r] [--kind ci --data '{...}']` | appends one ledger event; refuses a move the state machine doesn't allow. give `building` a `--data '{"session":"<agent id>"}'` so `capacity` can tell when its builder is gone |
 | `status` | the ledger as a table |
 | `outcomes` | appends an outcome for each branch that landed or dropped |
 | `learn` | the learning report, plus `proposals.md` in the state dir |
@@ -61,12 +61,16 @@ each pass, on a `poll` exit or every 15 minutes:
 
 ## pre-flight
 
-`preflight` runs before every push. it reads the CI workflow's `dorny/paths-filter` filters from the base branch, so the forecast follows the repo's own CI config instead of a copy. then it runs the repo's checks, which come in four kinds:
+`preflight` runs before every push. it reads the CI workflow's `dorny/paths-filter` filters from the base branch, so the forecast follows the repo's own CI config instead of a copy. then it runs the repo's checks, which come in these kinds:
 
 - `trailer-last-paragraph`: a trailer (like `Budget-Raise`) outside a message's last paragraph is ignored by git.
 - `paired-change`: touching one set of files needs a change in another (Cargo.lock and fuzz/Cargo.lock).
-- `run`: a command that must pass; `expectClean` also fails when it leaves changed files (stale regen). `heavy` ones wait for a slot.
+- `run`: a command that must pass; `expectClean` also fails when it leaves changed files (stale regen). `heavy` ones wait for a slot. `{base}`, `{mergeBase}` and `{title}` in the command or `stdin` are filled in; one with no value stays todo.
+- `fixes-open-children`: a closing keyword (`pattern`) in the PR body or a commit, on a Linear issue with open children, fails: write "Part of" instead. needs `LINEAR_API_KEY`.
+- `merge-ref-ready`: with `--reopen`, the PR's new merge ref must sit on the given main commit before a close and reopen retests it.
 - `note`: a reminder printed when its globs match (stacked layers get no CI; Windows clippy on any .rs range).
+
+`when` takes `globs`, `stacked`, `merged` (the branch holds a merge commit) and `range: "push"` (match the globs against what the push sends, which after a main merge includes main's files).
 
 a `fail` blocks the push. fix it in a new commit.
 

@@ -54,7 +54,7 @@ export function config(over: Partial<RepoConfig> = {}): RepoConfig {
 		ci: { workflowPath: '.github/workflows/ci.yml', jobCost: { rust: 10 }, defaultCost: 1, classOf: { rust: 'coverage' } },
 		risk: { conflict: 10, hunkOverlap: 3, fileOverlap: 1, hotFile: 2, perLine: 0, hotFiles: ['pnpm-lock.yaml'] },
 		preflight: [],
-		briefs: { builder: '/tmp/none', pipeline: '/tmp/none' },
+		briefs: { builder: '/tmp/none', pipeline: '/tmp/none', fix: '/tmp/none' },
 		...over,
 	};
 }

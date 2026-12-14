@@ -46,8 +46,16 @@ export function parseConfig(text: string, file: string): RepoConfig {
 		...config,
 		clone: expandPath(config.clone, from),
 		stateDir: expandPath(config.stateDir, from),
-		backlog: { ...config.backlog, path: expandPath(config.backlog.path, from) },
-		briefs: { builder: expandPath(config.briefs.builder, from), pipeline: expandPath(config.briefs.pipeline, from) },
+		backlog: {
+			...config.backlog,
+			path: expandPath(config.backlog.path, from),
+			picks: config.backlog.picks && { ...config.backlog.picks, dir: expandPath(config.backlog.picks.dir, from) },
+		},
+		briefs: {
+			builder: expandPath(config.briefs.builder, from),
+			pipeline: expandPath(config.briefs.pipeline, from),
+			fix: expandPath(config.briefs.fix, from),
+		},
 		lessonsPath: config.lessonsPath && expandPath(config.lessonsPath, from),
 	};
 }

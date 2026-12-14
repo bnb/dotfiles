@@ -23,7 +23,8 @@
     "titleField": "title",
     "where": { "action": ["build"], "botReady": [true], "state": ["Backlog", "Todo", "Triage"] },
     "rankBy": [{ "field": "wave" }, { "field": "size", "order": ["XS", "S", "M", "L", "XL"] }],
-    "briefFields": ["stream", "wave", "size", "proof", "note", "part"]
+    "briefFields": ["stream", "wave", "size", "proof", "note", "part"],
+    "picks": { "dir": "~/marvin-personal/content/localnetwork/loc-plan/reviews", "heading": "Next picks" }
   },
   "ci": {
     "workflowPath": ".github/workflows/ci.yml",
@@ -91,8 +92,101 @@
       "id": "verify-changed",
       "kind": "run",
       "class": "coverage",
+      "when": { "stacked": false },
       "command": ["pnpm", "verify:changed"],
       "source": "memory prepush-checks-changed-only"
+    },
+    {
+      "id": "verify-changed-stacked",
+      "kind": "note",
+      "class": "stacked",
+      "when": { "stacked": true },
+      "text": "verify:changed diffs origin/main, so on a stacked layer it picks the lower layers' checks too: read what it picks, and run the ones for this layer's own diff from {base}",
+      "source": "lessons 158b"
+    },
+    {
+      "id": "happyview-project",
+      "kind": "run",
+      "class": "stacked",
+      "when": { "globs": ["lexicons/**", "**/happyview.toml"] },
+      "command": ["pnpm", "--dir", "apps/web", "exec", "vitest", "run", "scripts/lib/happyview-project.test.ts"],
+      "source": "lessons 161"
+    },
+    {
+      "id": "commitlint-commits",
+      "kind": "run",
+      "class": "policy",
+      "command": ["pnpm", "exec", "commitlint", "--from", "{base}"],
+      "source": "lessons 35"
+    },
+    {
+      "id": "commitlint-title",
+      "kind": "run",
+      "class": "policy",
+      "command": ["pnpm", "exec", "commitlint"],
+      "stdin": "{title}",
+      "source": "lessons 35"
+    },
+    {
+      "id": "fixes-umbrella",
+      "kind": "fixes-open-children",
+      "class": "policy",
+      "pattern": "\\b(?:[Ff]ix(?:es|ed)?|[Cc]lose[sd]?|[Rr]esolve[sd]?):?\\s+(LOC-\\d+)",
+      "source": "lessons 163"
+    },
+    {
+      "id": "cargo-metadata-root",
+      "kind": "run",
+      "class": "regen",
+      "when": { "merged": true },
+      "command": ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
+      "source": "lessons 116, 25"
+    },
+    {
+      "id": "cargo-metadata-fuzz",
+      "kind": "run",
+      "class": "regen",
+      "when": { "merged": true },
+      "command": ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1", "--manifest-path", "fuzz/Cargo.toml"],
+      "source": "lessons 116, 25"
+    },
+    {
+      "id": "pnpm-dedupe",
+      "kind": "run",
+      "class": "regen",
+      "when": { "globs": ["pnpm-lock.yaml"] },
+      "command": ["pnpm", "dedupe", "--check"],
+      "source": "lessons 109"
+    },
+    {
+      "id": "pnpm-audit",
+      "kind": "run",
+      "class": "policy",
+      "when": { "globs": ["pnpm-lock.yaml"] },
+      "command": ["pnpm", "audit", "--prod"],
+      "source": "lessons 109"
+    },
+    {
+      "id": "merge-ref-ready",
+      "kind": "merge-ref-ready",
+      "class": "stale-merge-ref",
+      "source": "lessons 154"
+    },
+    {
+      "id": "patch-coverage-web",
+      "kind": "run",
+      "class": "coverage",
+      "when": { "globs": ["apps/web/**"] },
+      "command": ["node", "tools/coverage/cli.ts", "patch", "coverage/lcov.info", "--root", "apps/web", "--base", "{base}"],
+      "source": "#1061, .github/actions/patch-coverage"
+    },
+    {
+      "id": "patch-coverage-root",
+      "kind": "run",
+      "class": "coverage",
+      "when": { "globs": ["tools/**"] },
+      "command": ["node", "tools/coverage/cli.ts", "patch", "coverage/lcov.info", "--root", ".", "--base", "{base}"],
+      "source": "#1061, .github/actions/patch-coverage"
     },
     {
       "id": "budgets",
@@ -125,8 +219,9 @@
       "id": "windows-clippy",
       "kind": "note",
       "class": "cross-platform",
-      "when": { "globs": ["**/*.rs", "**/Cargo.toml", ".cargo/**"] },
-      "text": "pre-push runs Windows clippy on any .rs range: push through web-lane.sh so it gets a heavy slot"
+      "when": { "globs": ["**/*.rs", "**/Cargo*", ".cargo/**"], "range": "push" },
+      "text": "pre-push runs Windows clippy on any .rs or Cargo* file in the push range, which after a main merge includes main's: take the Rust slot and push through web-lane.sh with CARGO_TARGET_DIR in scratch",
+      "source": "lessons 158a, 160"
     },
     {
       "id": "stacked-no-ci",
@@ -150,6 +245,6 @@
       "text": "the diagrams drift check reads committed trees and the PR body: check it on a commit or the merge ref, never a staged tree"
     }
   ],
-  "briefs": { "builder": "../templates/builder-brief.md", "pipeline": "../templates/pipeline-brief.md" },
+  "briefs": { "builder": "../templates/builder-brief.md", "pipeline": "../templates/pipeline-brief.md", "fix": "../templates/fix-brief.md" },
   "lessonsPath": "~/marvin-personal/content/mega-grill/lessons.md"
 }
