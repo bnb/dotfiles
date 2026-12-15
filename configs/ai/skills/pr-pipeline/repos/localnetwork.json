@@ -94,6 +94,7 @@
       "class": "coverage",
       "when": { "stacked": false },
       "command": ["pnpm", "verify:changed"],
+      "heavy": true,
       "source": "memory prepush-checks-changed-only"
     },
     {
@@ -193,9 +194,10 @@
       "kind": "run",
       "class": "budget",
       "when": { "globs": ["apps/web/**", "tools/budgets/**", "pnpm-lock.yaml"] },
-      "command": ["node", "tools/budgets/cli.ts", "check", "web"],
+      "command": ["bash", "-c", "set -euo pipefail\nexec 1>&2\nb=$1 r=$PWD o=$PWD/target w=\ntrap 'if [ -n \"$w\" ]; then git worktree remove --force \"$w\"; fi' EXIT\nrm -rf \"$o/budgets\" \"$o/budgets-base\"\nmkdir -p \"$o\"\ncat > \"$o/budgets-raises.md\"\ngit log --format='%(trailers:key=Budget-Raise)' \"$b..HEAD\" >> \"$o/budgets-raises.md\"\npnpm -C apps/web test:build\n(cd apps/web && node scripts/bundle-sizes.ts . \"$o/budgets\")\nfound=$(node tools/budgets/cli.ts baseline \"$b\" web web-budgets \"$o/budgets-base\")\ncase $found in\n  *found=true*) ;;\n  *)\n    w=$(mktemp -d)/base\n    git worktree add --detach \"$w\" \"$b\"\n    (cd \"$w\" && pnpm install --frozen-lockfile && pnpm -C apps/web build && node \"$r/apps/web/scripts/bundle-sizes.ts\" apps/web \"$o/budgets-base\")\n    ;;\nesac\nnode tools/budgets/cli.ts check web \"$o/budgets-base\" \"$o/budgets\" \"$o/budgets-raises.md\" 1", "budgets", "{mergeBase}"],
+      "stdin": "{body}",
       "heavy": true,
-      "source": "lessons L2"
+      "source": "lessons L2; the budgets steps of web-ci.yml (P24)"
     },
     {
       "id": "regen",
@@ -238,6 +240,14 @@
       "text": "changes screenshots: check which open approved stacks share these shot folders before queueing (merge-coordinator order)"
     },
     {
+      "id": "diagrams-checked",
+      "kind": "run",
+      "class": "regen",
+      "command": ["bash", "-c", "set -euo pipefail\nf=$(mktemp)\ntrap 'rm -f \"$f\"' EXIT\ncat > \"$f\"\nnode tools/readmes/cli.ts drift \"$1\" \"$f\"", "drift", "{mergeBase}"],
+      "stdin": "{body}",
+      "source": "P29; repo-checks / diagrams reads the PR body (#1096, #1112)"
+    },
+    {
       "id": "diagrams-drift",
       "kind": "note",
       "class": "regen",
@@ -246,5 +256,6 @@
     }
   ],
   "briefs": { "builder": "../templates/builder-brief.md", "pipeline": "../templates/pipeline-brief.md", "fix": "../templates/fix-brief.md" },
-  "lessonsPath": "~/marvin-personal/content/mega-grill/lessons.md"
+  "lessonsPath": "~/marvin-personal/content/mega-grill/lessons.md",
+  "setup": "Then run `pnpm -C apps/web happyview:types` (light), since type-aware lint fails without the gitignored generated types (lesson 53)."
 }

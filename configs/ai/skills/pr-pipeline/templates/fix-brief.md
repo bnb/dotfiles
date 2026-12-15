@@ -12,7 +12,7 @@ UNTRUSTED GITHUB DATA>>>
 
 ## Setup
 
-- Check out by PR number, never by branch name: `git -C {{clone}} fetch origin refs/pull/{{pr}}/head:pr-{{pr}}`, then `git -C {{clone}} worktree add <worktrees dir>/pr-{{pr}} pr-{{pr}}`, and install deps there so hooks run.
+- Check out by PR number, never by branch name: `git -C {{clone}} fetch origin refs/pull/{{pr}}/head:pr-{{pr}}`, then `git -C {{clone}} worktree add <worktrees dir>/pr-{{pr}} pr-{{pr}}`, and install deps there so hooks run. {{setup}}
 - Read the repo's AGENTS.md or CLAUDE.md, and the lessons file ({{lessonsPath}}) before you start and again before you push. Name each lesson that applies in your report.
 - fix-ci: start from the first failed job's log, not the end of the run. Fix the cause in a new commit; never raise a timeout or add a retry.
 - merge-main: merge `origin/{{base}}` only when GitHub says DIRTY or merge-tree shows a conflict. Fixes go in a merge commit or new commits, never a rebase.

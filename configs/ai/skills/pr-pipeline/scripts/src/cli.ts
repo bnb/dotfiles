@@ -165,9 +165,11 @@ const commands: Record<string, () => Promise<void> | void> = {
 		const base = values.base ?? `origin/${config.base}`;
 		const [reopenPr, mainCommit] = (values.reopen ?? '').split('@');
 		const reopen = reopenPr && mainCommit ? { pr: Number(reopenPr), mainCommit } : undefined;
+		const body = values.body === undefined ? undefined : readFileSync(values.body, 'utf8');
 		const f = facts(worktree, base, 'HEAD', config.base, {
-			body: values.body === undefined ? undefined : readFileSync(values.body, 'utf8'),
-			vars: { title: values.title },
+			body,
+			// An empty body still fills `{body}`, so a check reading it runs without --body.
+			vars: { title: values.title, body: body ?? '' },
 			reopen,
 		});
 		const filters = readFilters(worktree.out('show', `${base}:${config.ci.workflowPath}`));

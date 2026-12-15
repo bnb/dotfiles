@@ -20,6 +20,7 @@ one JSON file per repo in `repos/`. `scripts/src/types.ts` (`RepoConfig`) is the
 | `preflight` | checks, each with an `id`, a `class`, an optional `when` (`globs`, `stacked`, `merged`, `range`) and a `source`. kinds: `trailer-last-paragraph` (`trailers`), `paired-change` (`require`), `run` (`command`, `stdin`, `expectClean`, `heavy`), `fixes-open-children` (`pattern`, one capture group for the issue id), `merge-ref-ready`, `note` (`text`) |
 | `briefs` | the builder, pipeline and PR-fix (`fix`) brief templates. `{{field}}` takes any config key, `skillDir`, `configPath`, and for a builder `id`, `title` and the `briefFields` |
 | `lessonsPath` | the lessons file `learn` numbers its draft lessons after |
+| `setup` | optional extra setup a fresh worktree needs after installing deps, printed in builder and fix briefs |
 
 ## adding a repo
 

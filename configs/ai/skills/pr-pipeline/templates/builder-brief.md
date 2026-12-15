@@ -4,7 +4,7 @@ Issue context: stream {{stream}}, wave {{wave}}, size {{size}}. Proof or source:
 
 ## Setup
 
-- `git -C {{clone}} fetch` then `git -C {{clone}} worktree add <worktrees dir>/{{id}} -b bnb/<short-name> origin/{{base}}`, and install deps there so hooks run.
+- `git -C {{clone}} fetch` then `git -C {{clone}} worktree add <worktrees dir>/{{id}} -b bnb/<short-name> origin/{{base}}`, and install deps there so hooks run. {{setup}}
 - Read the repo's AGENTS.md or CLAUDE.md, and the lessons file ({{lessonsPath}}) before you start and again before you push. Name each lesson that applies in your report.
 - The pipeline agent tracks you in its ledger. Tell it when you move: building, ready-local, blocked (with why).
 

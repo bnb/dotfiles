@@ -65,7 +65,7 @@ each pass, on a `poll` exit or every 15 minutes:
 
 - `trailer-last-paragraph`: a trailer (like `Budget-Raise`) outside a message's last paragraph is ignored by git.
 - `paired-change`: touching one set of files needs a change in another (Cargo.lock and fuzz/Cargo.lock).
-- `run`: a command that must pass; `expectClean` also fails when it leaves changed files (stale regen). `heavy` ones wait for a slot. `{base}`, `{mergeBase}` and `{title}` in the command or `stdin` are filled in; one with no value stays todo.
+- `run`: a command that must pass; `expectClean` also fails when it leaves changed files (stale regen). `heavy` ones wait for a slot. `{base}`, `{mergeBase}`, `{title}` and `{body}` (the `--body` file, empty without one) in the command or `stdin` are filled in; one with no value stays todo.
 - `fixes-open-children`: a closing keyword (`pattern`) in the PR body or a commit, on a Linear issue with open children, fails: write "Part of" instead. needs `LINEAR_API_KEY`.
 - `merge-ref-ready`: with `--reopen`, the PR's new merge ref must sit on the given main commit before a close and reopen retests it.
 - `note`: a reminder printed when its globs match (stacked layers get no CI; Windows clippy on any .rs range).

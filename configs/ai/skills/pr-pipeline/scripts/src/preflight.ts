@@ -11,7 +11,7 @@ export interface BranchFacts {
 	stacked: boolean;
 	/** The branch holds a merge commit (a merge of main or of a lower layer). */
 	merged?: boolean;
-	/** Placeholder values for `run` commands and notes: `{base}`, `{mergeBase}`, `{title}`. */
+	/** Placeholder values for `run` commands and notes: `{base}`, `{mergeBase}`, `{title}`, `{body}`. */
 	vars?: Record<string, string | undefined>;
 	/** The planned PR body, for `fixes-open-children`. */
 	body?: string;
