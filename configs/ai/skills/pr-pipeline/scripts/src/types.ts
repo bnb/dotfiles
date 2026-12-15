@@ -136,6 +136,8 @@ export interface RepoConfig {
 	/** Brief templates: a backlog item's builder, the pipeline agent, and a PR fix (fix-ci, merge-main). */
 	briefs: { builder: string; pipeline: string; fix: string };
 	lessonsPath?: string;
+	/** Extra setup a fresh worktree needs after installing deps, printed in builder and fix briefs. */
+	setup?: string;
 }
 
 export interface BacklogConfig {
