@@ -30,4 +30,6 @@ Run `node {{skillDir}}/scripts/src/cli.ts preflight --config {{configPath}} --wo
 
 ## Report
 
+Before you report, commit your work, or archive what you won't finish with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <your worktree>`, then run the repo-cleanup skill on {{clone}}. The pipeline agent sends back any report whose worktree is still dirty.
+
 One message to the pipeline agent: PR number, worktree, head SHA, preflight output, lessons that applied, and what's left, if anything.
