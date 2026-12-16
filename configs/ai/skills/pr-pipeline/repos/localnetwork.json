@@ -257,5 +257,9 @@
   ],
   "briefs": { "builder": "../templates/builder-brief.md", "pipeline": "../templates/pipeline-brief.md", "fix": "../templates/fix-brief.md" },
   "lessonsPath": "~/marvin-personal/content/mega-grill/lessons.md",
-  "setup": "Then run `pnpm -C apps/web happyview:types` (light), since type-aware lint fails without the gitignored generated types (lesson 53)."
+  "setup": "Then run `pnpm -C apps/web happyview:types` (light), since type-aware lint fails without the gitignored generated types (lesson 53).",
+  "skipLocal": {
+    "bnb/loc-1197-css-creep": "LOC-1197 plan row done-close: Q-1329-fonts b, 5604a18a9 (font subset) is not shipped",
+    "bnb/loc-1405-american-english-kit": "LOC-1405 plan row split (Todo, XL): a local-only kit, rerun on main once the open stacks land, never pushed itself"
+  }
 }

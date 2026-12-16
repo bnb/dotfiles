@@ -138,6 +138,8 @@ export interface RepoConfig {
 	lessonsPath?: string;
 	/** Extra setup a fresh worktree needs after installing deps, printed in builder and fix briefs. */
 	setup?: string;
+	/** Local branches the pass never lists or pushes, each with why (its plan row state and a one-line reason). */
+	skipLocal?: Record<string, string>;
 }
 
 export interface BacklogConfig {
