@@ -87,7 +87,7 @@ function assess(force: boolean) {
 	// Only branches the ledger tracks are the pipeline's to push. Other local branches may be
 	// superseded or someone else's: list them, and MARVIN adopts one with `record --state ready-local`.
 	const tracked = fold(readLedger(ledgerFile));
-	const local = localReady(clone, config, snap);
+	const local = localReady(clone, config, snap).filter((b) => !Object.hasOwn(config.skipLocal ?? {}, b.branch));
 	const untracked = local.filter((b) => !tracked.has(b.branch)).map((b) => b.branch);
 	const ready = local.filter((b) => tracked.has(b.branch)).map((b) => ({
 		...b,
