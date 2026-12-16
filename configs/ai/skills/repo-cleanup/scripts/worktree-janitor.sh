@@ -25,8 +25,11 @@
 # usage: worktree-janitor.sh [--dry-run]                   act on every target
 #        worktree-janitor.sh --clean-generated [--dry-run]  only delete ignored files (git clean -X)
 #                                in idle, unlocked worktrees nobody is in, keeping .claude and .env*
-#        worktree-janitor.sh --archive <worktree>   archive one worktree whatever its age, verify,
-#                                then reset and clean it (a builder handing back unfinished work)
+#        worktree-janitor.sh --archive <worktree> [--dry-run]   archive one worktree whatever its
+#                                age, verify, then reset and clean it (a builder handing back
+#                                unfinished work). it refuses what a real run would skip (outside the
+#                                roots, excluded, locked, a process inside other than its own session),
+#                                and resets only if the worktree still matches the archive
 #        worktree-janitor.sh --disk   print "page:" lines when free disk drops under 50 GiB or a
 #                                repo's worktrees pass 40 GiB, again hourly, and once when it clears
 emulate zsh
@@ -89,7 +92,20 @@ load_worktrees() {
 
 under_roots() { local r; for r in $roots; do [[ $1 == ${r:A}/* ]] && return 0; done; return 1; }
 
-refresh_cwds() { cwds=(${(f)"$(lsof -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"}); }
+# Process cwds, minus the pids in SELF (filled only by --archive, so a session can archive the
+# worktree its own shell sits in).
+typeset -A SELF
+refresh_cwds() {
+  local line pid
+  cwds=()
+  # from /, so lsof and this subshell don't count as being inside
+  for line in ${(f)"$(cd / && lsof -d cwd -Fpn 2>/dev/null)"}; do
+    case $line in
+      p*) pid=${line#p} ;;
+      n*) (( ${+SELF[$pid]} )) || cwds+=${line#n} ;;
+    esac
+  done
+}
 live() { local c; for c in $cwds; do [[ $c == $1 || $c == $1/* ]] && return 0; done; return 1; }
 
 # Paths any ledger names, from one grep over all of them. The archive dir is skipped, since its
@@ -134,8 +150,14 @@ dirty() { [[ -n $(git -C $1 status --porcelain 2>/dev/null) ]]; }
 typeset -A GONE
 nested() { local p; for p in $W_path; do [[ $p == $1/* && -z ${GONE[$p]:-} && -d $p ]] && print -r -- ${p#$1/}; done; }
 
-# Fingerprint of a worktree's uncommitted state, so an archive is reused only while it matches.
-fingerprint() { { git -C $1 diff HEAD --binary; git -C $1 ls-files --others --exclude-standard -z; } | shasum | cut -c1-40; }
+# Fingerprint of a worktree's HEAD and uncommitted state, untracked files' contents included, so
+# an archive is reused, and a worktree reset, only while nothing in it changed since.
+fingerprint() {
+  local -a files=(${(0)"$(git -C $1 ls-files --others --exclude-standard -z)"})
+  files=(${files:#*/}) # nested repos and worktrees, archived on their own
+  { git -C $1 rev-parse HEAD; git -C $1 diff HEAD --binary; print -rN -- $files
+    (( $#files )) && git -C $1 hash-object -- $files; } 2>/dev/null | shasum | cut -c1-40
+}
 
 # Archives $1 (main checkout $2, head $3) into a new or matching dir, and sets A to it.
 archive() {
@@ -207,6 +229,7 @@ tar -xf $A/untracked.tar -C $wt
 git -C $wt fetch $A/commits.bundle HEAD && git -C $wt merge --ff-only FETCH_HEAD
 \`\`\`
 EOF
+  [[ "$head $(fingerprint $wt)" == $state ]] || { fail "changed while archiving"; return 1; }
   print -r -- $state >$A/VERIFIED
 }
 
@@ -264,12 +287,23 @@ if [[ $mode == disk ]]; then disk_alarm; exit 0; fi
 if [[ $mode == archive ]]; then
   [[ -d $one ]] || { say "no such worktree: $one"; exit 2; }
   one=${one:A}
-  main=$(git -C $one worktree list --porcelain | sed -n '1s/^worktree //p')
-  [[ $main != $one ]] || { say "$one is the main checkout"; exit 2; }
   load_worktrees
-  head=$(git -C $one rev-parse HEAD) W_branch_of=$(git -C $one symbolic-ref --short -q HEAD)
+  # the same gates as a real run, minus idleness and ledgers, since its owner is handing it back
+  i=${W_path[(Ie)$one]}
+  (( i )) && under_roots $one || { say "refusing $one: not a linked worktree under ${(j:, :)roots} outside ${(j:, :)excludes}"; exit 2; }
+  [[ $W_flags[i] != *locked* ]] || { say "refusing $one: locked"; exit 2; }
+  # this shell and the session that started it may sit inside; anything else may not
+  for (( p = $$; p > 1 && ! ${+SELF[$p]}; )); do SELF[$p]=1; p=$(ps -o ppid= -p $p 2>/dev/null); p=${p// /}; p=${p:-1}; done
+  refresh_cwds
+  ! live $one || { say "refusing $one: process inside"; exit 2; }
+  main=$W_main[i] head=$(git -C $one rev-parse HEAD) W_branch_of=$(git -C $one symbolic-ref --short -q HEAD)
   if ! dirty $one && merged $main $head; then say "nothing to archive in $one: clean and merged"; exit 0; fi
+  (( dry )) && { say "would archive $one, then reset and clean it"; exit 0; }
   archive $one $main $head || exit 1
+  refresh_cwds
+  if live $one || [[ "$(<$A/VERIFIED)" != "$head $(fingerprint $one)" ]]; then
+    say "archived to $A, but left $one alone: changed or in use since archiving"; exit 1
+  fi
   git -C $one reset -q --hard HEAD && git -C $one clean -fdq || { say "archived to $A, but reset or clean failed"; exit 1; }
   log archived $one to $A, reset and cleaned
   say "archived $one to $A, then reset and cleaned it"

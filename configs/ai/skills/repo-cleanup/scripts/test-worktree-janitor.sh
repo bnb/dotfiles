@@ -147,6 +147,26 @@ check "--archive leaves the worktree clean" [ -z "$(git -C $wts/recent status --
 check "--archive keeps the worktree" [ -d $wts/recent ]
 check "--archive verified the archive" [ -f $s/ledgers/worktree-archive/$(date +%F)/repo__recent/VERIFIED ]
 
+# --archive keeps the real run's gates, except that its own session may sit inside
+run --archive $wts/locked
+check "--archive refuses a locked worktree" [ -f $wts/locked/new.txt ]
+run --archive $wts/live
+check "--archive refuses a worktree with a live cwd" [ -f $wts/live/new.txt ]
+run --archive $s/elsewhere
+check "--archive refuses a worktree outside the roots" [ -f $s/elsewhere/new.txt ]
+run --archive $s/GitHub/assistant-ui/stray
+check "--archive refuses a worktree under a work repo dir" [ -f $s/GitHub/assistant-ui/stray/new.txt ]
+run --archive $wts/ledger --dry-run
+check "--archive --dry-run changes nothing" [ -f $wts/ledger/new.txt ]
+(cd $wts/ledger && "$script" --archive $wts/ledger >$s/out 2>&1)
+check "--archive works from inside the worktree it archives" [ -z "$(git -C $wts/ledger status --porcelain)" ]
+
+# an untracked file edited after an earlier archive gets a new archive before it's cleaned
+print v1 >$wts/recent/u.txt; run --archive $wts/recent
+print v2 >$wts/recent/u.txt; run --archive $wts/recent
+kept_v2() { local d; for d in $s/ledgers/worktree-archive/$(date +%F)/repo__recent*(N); do [[ "$(tar -xOf $d/untracked.tar u.txt 2>/dev/null)" == v2 ]] && return 0; done; return 1; }
+check "--archive saves an untracked file's new contents" kept_v2
+
 # --disk: pages on start, hourly while it lasts, once on clear, with hysteresis
 now=$(date +%s)
 disk() { JANITOR_NOW=$((now + $1)) JANITOR_FREE_KIB=$(($2 * 1048576)) JANITOR_WT_HIGH_GIB=$3 JANITOR_WT_CLEAR_GIB=$4 "$script" --disk >$s/out 2>&1; }
