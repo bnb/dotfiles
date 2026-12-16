@@ -87,4 +87,5 @@ a `fail` blocks the push. fix it in a new commit.
 - a classifier refusal stops the task. report it with the exact command; never find another route.
 - one GraphQL read per poll, every 3 minutes or more. never `gh run watch`.
 - at about 70% context, hand off (ledger summary, builders and their slots, poll state, open asks) and stop. stop any builder that handed back so it can't keep acting.
+- a builder's hand-back counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`, and repo-cleanup run. send a dirty one back.
 - the heartbeat file plus `watchdog` (from MARVIN's cron) catch a poll that lapsed.

@@ -14,7 +14,7 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 3. **ledger.** open or create `~/.claude/coordinator/<yyyy-mm-dd>-<slug>.md`. read it first, write to it as you go: owners, holds (actions an owner has prepared but won't take until I approve them in its own session), head SHAs, what I've already been shown, and a "next run: diff against this" line. job tmp dirs and scratchpads vanish, and runs get cut off by usage limits, so nothing that matters lives only there.
 4. **watchers.** arm the Monitors and idle subscriptions (an empty SendMessage with `notify_when_idle`) you need. on every resume, re-arm them first: a restarted coordinator with no watchers looks idle while nothing moves.
 5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished", [pre-open-review.md](references/pre-open-review.md) before a stack or a PR that closes several issues opens (the lessons file and the grill review). they combine: landing while I'm away uses both. the sessions that queue approved PRs and manage the runner pool for you follow the merge-coordinator and ci-coordinator skills.
-6. **heartbeat and pages.** at least every 25 minutes, `echo '<display name> [<8-char id>]' > ~/.claude/coordinator/heartbeat`. the stall notifier (`~/.claude/coordinator/2026-11-08-away/stall-notify.sh`) pages me when that file is 30 minutes old. inbox lines with `"page": true` come from the notifier: send each one to me with PushNotification right away, overnight too. it already limits itself to a start, an hourly reminder and a clear.
+6. **heartbeat and pages.** at least every 25 minutes, `echo '<display name> [<8-char id>]' > ~/.claude/coordinator/heartbeat`. the stall notifier (`~/.claude/coordinator/2026-11-08-away/stall-notify.sh`) pages me when that file is 30 minutes old. inbox lines with `"page": true` come from the notifier: send each one to me with PushNotification right away, overnight too. it already limits itself to a start, an hourly reminder and a clear. with each heartbeat, also run `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --disk` and send me each `page:` line it prints the same way. it pages when free disk drops under 50 GiB or a repo's worktrees pass 40 GiB, hourly while that lasts, and once when it clears.
 
 ## owners
 
@@ -22,6 +22,12 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 - don't ask me what you can find out. the owner of a worktree is the claude process with its cwd there (`lsof -d cwd`, then `~/.claude/sessions/<pid>.json`). transcripts and job timelines say what a session decided.
 - read a session's last prompts and pending questions before messaging it.
 - a dead owner's work gets taken over or handed to a live session, never both. check its tree and branch state before building on it.
+
+## hand-backs
+
+- every brief says: end by committing (or pushing, where that's cleared), or by archiving what won't be finished with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`, then run repo-cleanup before the final report.
+- don't accept a hand-back while that session's worktree is dirty: `git -C <worktree> status --porcelain` prints nothing, or it goes back to commit or archive. nobody checked this once and 135 abandoned worktrees (184 GiB) piled up.
+- the hourly open-PR census runs the janitor, which archives and removes worktrees nobody has touched for 3 days. a ledger that names a worktree's path keeps it, so name paths only while someone needs them.
 
 ## messages to sessions
 

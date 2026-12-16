@@ -58,6 +58,8 @@ never `gh run watch`: it alone used up the bot account's 5,000 REST calls an hou
 
 the ledger is `~/.claude/coordinator/<date>-merge-coordinator.md`. read it on every resume and write as you go: the pass time, what you queued and why, every open PR with a one-line reason it isn't queueable, head SHAs, and what you've already reported. when context runs long, write a `## HANDOFF, <time>` section and ask the coordinator for a successor. HANDOFF carries, from a live read: main's SHA and the queue; each ready PR with head and CI run; each hold and why; each stack's current group and state; standing decisions (waivers, exceptions, who granted them); other repos' release PRs to leave alone; the waiters you ran (stop them all at handoff) and how to re-arm them. the successor reads this skill, then the ledger from the last HANDOFF down.
 
+a fixer's "pushed" or "done" counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed and pushed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`. send a dirty one back before you record it.
+
 ## reporting
 
 to the coordinator or to me, only what changed: each landing (PR, merge commit), each new blocker with the run or job link, each PR ready for my approval. every PR line is a live read or it's left out. name the tool behind each result, and mark anything you didn't check yourself as the other session's claim.
