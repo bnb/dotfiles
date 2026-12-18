@@ -2,11 +2,11 @@
 # shellcheck shell=bash
 #
 # Puts the AI agents on my automation accounts instead of my personal ones:
-# Claude Code outside work sessions on the GitHub automation account, and
-# Claude Code and Codex on @bot.bnb.im for Tangled. My terminal, Codex and
-# Claude Code's work sessions keep my own GitHub account. Otherwise anything an
-# agent runs - `gh pr create`, `tg pr create`, `git push`, a commit - happens
-# as the bot for that forge.
+# Claude Code outside work sessions acts as the GitHub automation account and
+# as @bot.bnb.im on Tangled. My terminal, Codex and Claude Code's work sessions
+# keep my own accounts on both forges. Otherwise anything an agent runs -
+# `gh pr create`, `tangled pull create`, `git push`, a commit - happens as the
+# bot for that forge.
 #
 #   config:ai-github  login | apply | remove | toggle
 #   config:ai-tangled login | apply | remove | toggle
@@ -24,14 +24,10 @@
 #
 #   GH_CONFIG_DIR      a second gh config directory with only the GitHub
 #                      automation account logged in, so `gh` acts as it
-#   TG_ACCOUNT         the Tangled bot's DID. tg keeps every account in one
-#                      keyring and this picks which one a command uses, so my
-#                      own stays tg's default
-#   TG_PROTOCOL        https, so `tg repo clone` makes remotes git can push to
-#                      with the credential helper below
+#   TANGLED_STATE_DIR  the same for `tangled`: a second state directory with
+#                      only the Tangled bot logged in
 #   GIT_CONFIG_GLOBAL  a generated gitconfig that includes ~/.gitconfig and
-#                      then one fragment per forge the agent is on the bot
-#                      for, each of which:
+#                      then one fragment per forge, each of which:
 #                        - authenticates HTTPS through that forge's CLI, which
 #                          reads the variables above
 #                        - commits as the bot
@@ -66,12 +62,11 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || exit 1
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 AI_AGENTS_DIR="${AI_AGENTS_DIR:-$CONFIG_HOME/ai-agents}"
 AI_GITCONFIG="$AI_AGENTS_DIR/gitconfig"
-# GIT_CONFIG_GLOBAL for the agents that keep my own GitHub account
-AI_GITCONFIG_WITHOUT_GITHUB="$AI_AGENTS_DIR/gitconfig-without-github"
 AI_SSH_CONFIG="$AI_AGENTS_DIR/ssh_config"
 AI_GITHUB_AUTH_KEY="$AI_AGENTS_DIR/github-auth.pub"
 AI_GITHUB_SIGNING_KEY="$AI_AGENTS_DIR/github-signing.pub"
 AI_GITHUB_DIR="${AI_GITHUB_DIR:-$CONFIG_HOME/gh-automation}"
+AI_TANGLED_DIR="${AI_TANGLED_DIR:-$CONFIG_HOME/tangled-automation}"
 AI_TANGLED_SIGNING_KEY="$AI_AGENTS_DIR/tangled-signing.pub"
 AI_TANGLED_HANDLE="${AI_TANGLED_HANDLE:-bot.bnb.im}"
 
@@ -111,10 +106,17 @@ need() {
   command -v "$1" >/dev/null 2>&1 || die "$1 isn't installed"
 }
 
-# tg as me, whatever launched this - from inside an agent session the
-# variables above are already set, so they're cleared.
-tg_personal() {
-  env -u TG_ACCOUNT -u TG_PROTOCOL -u GIT_CONFIG_GLOBAL tg "$@"
+# tangled as me, whatever launched this - from inside an agent session the
+# variables above are already set, so they're cleared. From / because a clone
+# can pin an account (`tangled auth setup-git --user`), and that beats both
+# state directories' defaults.
+tangled_personal() {
+  (cd / && env -u TANGLED_STATE_DIR -u TANGLED_USER -u GIT_CONFIG_GLOBAL tangled "$@")
+}
+
+# tangled exactly as an agent sees it
+tangled_automation() {
+  (cd / && env -u TANGLED_USER TANGLED_STATE_DIR="$AI_TANGLED_DIR" tangled "$@")
 }
 
 # gh exactly as an agent sees it. GIT_CONFIG_GLOBAL is here for `login`: if gh
@@ -129,38 +131,20 @@ gh_automation() {
     gh "$@"
 }
 
-# usage: tangled_did active | <handle-or-did>
+# usage: tangled_account personal|automation
 #
-# The DID of tg's default account, or of the logged-in account with that
-# handle. Empty when there isn't one.
-tangled_did() {
-  tg_personal auth list --json 2>/dev/null | python3 -c '
-import json, sys
-want = sys.argv[1].lower()
-try:
-    accounts = json.load(sys.stdin) or []
-except ValueError:
-    accounts = []
-for a in accounts:
-    if (a.get("active") if want == "active" else want in (a.get("handle", "").lower(), a.get("did", "").lower())):
-        print(a.get("did", ""))
-        break
-' "$1" 2>/dev/null || true
+# "<did> <handle>" for the account tangled acts as in my terminal or for the
+# agents. Empty when there's none, or its session is no longer valid. Asks
+# the PDS, so it's a network round trip. `auth status` exits 1 when any
+# session is invalid, so its output is all that counts.
+tangled_account() {
+  "tangled_$1" auth status --template 'if(current && valid, user.did() ++ " " ++ user.handle() ++ "\n")' 2>/dev/null || true
 }
 
-# "<did> <handle>" for the account tg acts as in my terminal: the one
-# configs/tg/config.toml pins, or tg's default without it. Empty when that
-# account isn't logged in. Asks the PDS, so it's a network round trip.
-tangled_terminal_account() {
-  tg_personal auth status --json 2>/dev/null | python3 -c '
-import json, sys
-try:
-    status = json.load(sys.stdin) or {}
-except ValueError:
-    status = {}
-if status.get("authenticated"):
-    print(status.get("did", ""), status.get("handle", ""))
-' 2>/dev/null || true
+# Local check only, like github_logged_in - `tangled auth status` would go to
+# the network
+tangled_logged_in() {
+  grep -qs '"did"' "$AI_TANGLED_DIR/accounts.json"
 }
 
 # Local check only - `gh auth status` would go to the network
@@ -215,20 +199,52 @@ op_github_key() {
   gh_automation api "users/$2/$3" --jq '.[].key' 2>/dev/null | op_agent_key "$1"
 }
 
-# usage: op_tangled_key <socket> <handle>
+# usage: tangled_pds <did>
 #
-# op_agent_key for the SSH keys <handle> has on Tangled. Tangled has one kind
-# of key, and checks commit signatures against the same list. The list is
-# public, so it's asked for as me.
-op_tangled_key() {
-  tg_personal ssh-key list "$2" --json 2>/dev/null | python3 -c '
+# The PDS that hosts <did>'s records, from its DID document. Empty when it
+# can't be found.
+tangled_pds() {
+  local doc
+
+  case "$1" in
+    did:plc:*) doc="https://plc.directory/$1" ;;
+    did:web:*) doc="https://${1#did:web:}/.well-known/did.json" ;;
+    *) return 0 ;;
+  esac
+
+  curl -fsSL "$doc" 2>/dev/null | python3 -c '
 import json, sys
 try:
-    items = (json.load(sys.stdin) or {}).get("items") or []
+    services = (json.load(sys.stdin) or {}).get("service") or []
 except ValueError:
-    items = []
-for item in items:
-    print(item.get("key", ""))
+    services = []
+for s in services:
+    if s.get("id", "").endswith("#atproto_pds"):
+        print(s.get("serviceEndpoint", ""))
+        break
+' 2>/dev/null || true
+}
+
+# usage: op_tangled_key <socket> <did>
+#
+# op_agent_key for the SSH keys <did> has on Tangled. Tangled has one kind of
+# key, and checks commit signatures against the same list. `tangled` has no
+# command for them, but they're public sh.tangled.publicKey records in the
+# account's own repo, so they're read straight from its PDS.
+op_tangled_key() {
+  local pds
+
+  pds="$(tangled_pds "$2")"
+  [ -n "$pds" ] || return 0
+
+  curl -fsSL "$pds/xrpc/com.atproto.repo.listRecords?repo=$2&collection=sh.tangled.publicKey&limit=100" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    records = (json.load(sys.stdin) or {}).get("records") or []
+except ValueError:
+    records = []
+for r in records:
+    print((r.get("value") or {}).get("key", ""))
 ' 2>/dev/null | op_agent_key "$1"
 }
 
@@ -531,23 +547,19 @@ new_tmp() {
   mkdir -p "$AI_AGENTS_DIR" && mktemp "$AI_AGENTS_DIR/.tmp.XXXXXX"
 }
 
-# usage: write_top_gitconfig <file> <who uses it> <fragment>...
-#
-# A file GIT_CONFIG_GLOBAL points at. Same content whichever forge writes it;
-# git skips an include whose file doesn't exist, so a forge that isn't set up
-# simply isn't there.
+# The file GIT_CONFIG_GLOBAL points at. Same content whichever forge writes
+# it; git skips an include whose file doesn't exist, so a forge that isn't set
+# up simply isn't there.
 write_top_gitconfig() {
-  local file="$1" who="$2" tmp fragment
-  shift 2
+  local tmp
 
   tmp="$(new_tmp)" || return 1
-  {
-    cat <<EOF
+  cat > "$tmp" <<EOF
 # Generated by configs/ai/automation-accounts.sh in github.com/bnb/dotfiles.
 # Don't edit it - \`config:ai-github apply\` or \`config:ai-tangled apply\`
 # rewrites the whole thing.
 #
-# For $who.
+# For Claude Code outside work sessions.
 #
 # GIT_CONFIG_GLOBAL points them at this file, so for them it stands in for
 # ~/.gitconfig: it pulls in everything that would normally load, then each
@@ -560,22 +572,13 @@ write_top_gitconfig() {
 [include]
 	path = ~/.gitconfig
 
+# Tangled last, so its identity wins in a repo with remotes on both forges
+[include]
+	path = github.gitconfig
+[include]
+	path = tangled.gitconfig
 EOF
-    for fragment in "$@"
-    do
-      printf '[include]\n\tpath = %s\n' "$fragment"
-    done
-  } > "$tmp"
-  install_file "$tmp" "$file"
-}
-
-write_top_gitconfigs() {
-  # Tangled last, so its identity wins in a repo with remotes on both forges
-  write_top_gitconfig "$AI_GITCONFIG" "Claude Code outside work sessions" \
-    github.gitconfig tangled.gitconfig || return 1
-  write_top_gitconfig "$AI_GITCONFIG_WITHOUT_GITHUB" \
-    "Codex and Claude Code's work sessions, which keep my own GitHub account" \
-    tangled.gitconfig
+  install_file "$tmp" "$AI_GITCONFIG"
 }
 
 # usage: work_includes <login>
@@ -796,7 +799,7 @@ tangled_includeifs() {
   done
 }
 
-# usage: write_tangled_gitconfig <handle> <did> <path to tg> <signing key> <op-ssh-sign>
+# usage: write_tangled_gitconfig <handle> <did> <path to tangled> <signing key> <op-ssh-sign>
 #
 # The signing key is an op_agent_key line. Without one the bot's commits go
 # unsigned.
@@ -809,24 +812,25 @@ write_tangled_gitconfig() {
 # Generated by configs/ai/automation-accounts.sh - \`config:ai-tangled apply\`
 # rewrites it. Included by ./gitconfig.
 
-# HTTPS goes through tg, which reads TG_ACCOUNT and so mints a short-lived push
-# token for the repo's knot as $1. tangled.org forwards a push to that knot
-# (knot1.tangled.sh and the like), and git asks the knot's host for
-# credentials too. The empty helper first clears anything set before this
-# point, like osxkeychain.
+# HTTPS goes through tangled, which reads TANGLED_STATE_DIR and so mints a
+# short-lived push token for the repo's knot as $1. This is the helper
+# \`tangled auth setup-git\` writes into one clone, made global. tangled.org
+# redirects a push to the repo's knot (knot1.tangled.sh and the like), and
+# git asks the knot's host for credentials. The empty helper first clears
+# anything set before this point, like osxkeychain.
 EOF
     for host in tangled.org '*.tangled.sh'
     do
       printf '[credential "https://%s"]\n\thelper =\n' "$host"
-      printf "\thelper = !'%s' auth git-credential\n" "$3"
+      printf "\thelper = !'%s' git credential\n" "$3"
     done
 
     cat <<EOF
 
 # SSH would authenticate with my personal key from the 1Password agent, so
 # Tangled SSH remotes go over HTTPS instead - and tangled.sh remotes go to
-# tangled.org, since tg's credential helper only answers for tangled.org and
-# the repo's own knot. Repos on a self-hosted knot keep their own URLs.
+# tangled.org, the domain it moved to, which hands pushes on to the repo's
+# knot. Repos on a self-hosted knot keep their own URLs.
 [url "https://tangled.org/"]
 EOF
     for host in $TANGLED_HOSTS
@@ -991,7 +995,7 @@ cmd_github_apply() {
     fi
   fi
 
-  write_top_gitconfigs || die "couldn't write $AI_AGENTS_DIR's gitconfigs"
+  write_top_gitconfig || die "couldn't write $AI_GITCONFIG"
   write_public_key "$signing" "$AI_GITHUB_SIGNING_KEY" || die "couldn't write $AI_GITHUB_SIGNING_KEY"
   write_public_key "$auth" "$AI_GITHUB_AUTH_KEY" || die "couldn't write $AI_GITHUB_AUTH_KEY"
   if [ -n "$auth" ]
@@ -1003,74 +1007,89 @@ cmd_github_apply() {
   write_github_gitconfig "$login" "$id" "$(command -v gh)" "$signing" "$signer" "$auth" || die "couldn't write the GitHub git config"
 
   with_github_env wire claude-outside set || failed=1
-  wire claude-work set "GIT_CONFIG_GLOBAL=$AI_GITCONFIG_WITHOUT_GITHUB" || failed=1
   restart_note
   return "$failed"
 }
 
 # --- Tangled -----------------------------------------------------------------
 
-# usage: with_tangled_env <did> <command> [args...]
+# usage: with_tangled_env <command> [args...]
 #
-# The same as with_github_env, with Tangled's pairs, which every agent gets.
+# The same as with_github_env, with Tangled's pairs.
 with_tangled_env() {
-  local did="$1"
-  shift
-  "$@" "TG_ACCOUNT=$did" "TG_PROTOCOL=https"
+  "$@" "TANGLED_STATE_DIR=$AI_TANGLED_DIR" "GIT_CONFIG_GLOBAL=$AI_GITCONFIG"
+}
+
+# Takes out what the agents got from tg, the Tangled CLI before `tangled`:
+# its variables, and the Tangled bot for Codex and work sessions, which now
+# keep my own Tangled account the way they keep my GitHub one. Quiet unless
+# something was there. Drop it once every machine has run apply.
+retire_tg() {
+  local out
+
+  rm -f "$AI_AGENTS_DIR/gitconfig-without-github"
+  out="$(
+    failed=0
+    wire claude-outside remove TG_ACCOUNT= TG_PROTOCOL= || failed=1
+    wire claude-work remove TG_ACCOUNT= TG_PROTOCOL= GIT_CONFIG_GLOBAL= || failed=1
+    wire codex remove TG_ACCOUNT= TG_PROTOCOL= GIT_CONFIG_GLOBAL= || failed=1
+    exit "$failed"
+  )" || warn "couldn't take tg's old variables out of every agent - see above"
+  printf '%s\n' "$out" | grep -v -e '^nothing to remove' -e "doesn't exist - skipping it$" -e '^$' || true
 }
 
 cmd_tangled_login() {
-  local previous bot
+  local who personal
 
-  need tg
-  need python3
+  need tangled
 
-  previous="$(tangled_did active)"
+  mkdir -p "$AI_TANGLED_DIR" "$AI_AGENTS_DIR" && chmod 700 "$AI_TANGLED_DIR" || die "couldn't create $AI_TANGLED_DIR"
 
-  say "logging in $AI_TANGLED_HANDLE. if a browser opens, it's $AI_TANGLED_HANDLE's PDS asking for that account's password - not yours"
-  # TG_ACCOUNT because tg confirms the login by reading back the selected
-  # account's session, and config.toml selects mine, which may not be logged in
-  env -u TG_PROTOCOL -u GIT_CONFIG_GLOBAL TG_ACCOUNT="$AI_TANGLED_HANDLE" \
-    tg auth login "$AI_TANGLED_HANDLE" "$@" || die "tg auth login failed"
+  say "the browser goes to $AI_TANGLED_HANDLE's PDS. sign in there as $AI_TANGLED_HANDLE, not as yourself (a private window helps)"
+  tangled_automation auth login "$AI_TANGLED_HANDLE" "$@" || die "tangled auth login failed"
 
-  bot="$(tangled_did "$AI_TANGLED_HANDLE")"
-  [ -n "$bot" ] || die "tg doesn't list $AI_TANGLED_HANDLE after logging in - see \`tg auth list\`"
-
-  # Logging in makes that account tg's default. Hand the default back; the
-  # agents pick the bot with TG_ACCOUNT. configs/tg/config.toml pins my account
-  # anyway, but a machine without it falls back to the default.
-  if [ -n "$previous" ] && [ "$previous" != "$bot" ]
+  who="$(tangled_account automation)"
+  personal="$(tangled_account personal)"
+  if [ -n "$personal" ] && [ "${who%% *}" = "${personal%% *}" ]
   then
-    tg_personal auth switch "$previous" >/dev/null ||
-      warn "couldn't make $previous tg's default again - run \`tg auth switch <your handle>\`"
+    # Its own state directory, so this only drops the session just made
+    tangled_automation auth logout --all >/dev/null 2>&1
+    die "that logged in as ${personal#* } - your own account. sign the browser into $AI_TANGLED_HANDLE (or use a private window) and run login again"
   fi
 
   cmd_tangled_apply
 }
 
 cmd_tangled_apply() {
-  local did terminal signer sock signing="" failed=0
+  local who did handle personal signer sock signing="" failed=0
 
-  need tg
+  need tangled
   need git
+  need curl
   need python3
+
+  retire_tg
 
   toggled_off && return 0
 
-  did="$(tangled_did "$AI_TANGLED_HANDLE")"
-  if [ -z "$did" ]
+  if ! tangled_logged_in
   then
-    warn "$AI_TANGLED_HANDLE isn't logged in to tg - run \`config:ai-tangled login\` first"
+    warn "the bot isn't logged in at $AI_TANGLED_DIR - run \`config:ai-tangled login\` first"
     return 2
   fi
 
-  terminal="$(tangled_terminal_account)"
-  if [ "$did" = "${terminal%% *}" ]
+  who="$(tangled_account automation)"
+  [ -n "$who" ] || die "couldn't ask Tangled who the bot is, or its session expired - see \`config:ai-tangled status\`"
+  did="${who%% *}"
+  handle="${who#* }"
+
+  personal="$(tangled_account personal)"
+  if [ -n "$personal" ] && [ "$did" = "${personal%% *}" ]
   then
-    warn "tg in your terminal is acting as $AI_TANGLED_HANDLE too - log your own account in with \`tg auth login <your handle>\`, or pin it in ~/.config/tg/config.toml"
+    die "$AI_TANGLED_DIR is logged in as $handle - your own account. run \`config:ai-tangled login\` again with the bot"
   fi
 
-  say "agents will act as $AI_TANGLED_HANDLE ($did) on Tangled"
+  say "Claude Code will act as $handle ($did) on Tangled, outside work sessions"
 
   # The bot's signing key, if 1Password has one of its Tangled keys. A missing
   # one fails the run, as on GitHub, but the fragment is still written unsigned.
@@ -1084,23 +1103,21 @@ cmd_tangled_apply() {
     warn "1Password's SSH agent isn't running - turn it on in 1Password > Settings > Developer and run apply again. until then agents' Tangled commits go unsigned"
     failed=1
   else
-    signing="$(op_tangled_key "$sock" "$AI_TANGLED_HANDLE")"
+    signing="$(op_tangled_key "$sock" "$did")"
     if [ -n "$signing" ]
     then
       say "agents will sign Tangled commits with \"${signing#* * }\" from 1Password"
     else
-      warn "the 1Password agent has none of $AI_TANGLED_HANDLE's Tangled keys, so agents' Tangled commits go unsigned. is 1Password unlocked, and is the key in a vault the SSH agent uses? new key: add it to 1Password, then \`TG_ACCOUNT=$did tg ssh-key add <its .pub file>\`. then run apply again"
+      warn "the 1Password agent has none of $handle's Tangled keys, so agents' Tangled commits go unsigned. is 1Password unlocked, and is the key in a vault the SSH agent uses? new key: add it to 1Password, then at https://tangled.org/settings/keys, signed in as $handle. then run apply again"
       failed=1
     fi
   fi
 
-  write_top_gitconfigs || die "couldn't write $AI_AGENTS_DIR's gitconfigs"
+  write_top_gitconfig || die "couldn't write $AI_GITCONFIG"
   write_public_key "$signing" "$AI_TANGLED_SIGNING_KEY" || die "couldn't write $AI_TANGLED_SIGNING_KEY"
-  write_tangled_gitconfig "$AI_TANGLED_HANDLE" "$did" "$(command -v tg)" "$signing" "$signer" || die "couldn't write the Tangled git config"
+  write_tangled_gitconfig "$handle" "$did" "$(command -v tangled)" "$signing" "$signer" || die "couldn't write the Tangled git config"
 
-  with_tangled_env "$did" wire claude-outside set "GIT_CONFIG_GLOBAL=$AI_GITCONFIG" || failed=1
-  with_tangled_env "$did" wire claude-work set "GIT_CONFIG_GLOBAL=$AI_GITCONFIG_WITHOUT_GITHUB" || failed=1
-  with_tangled_env "$did" wire codex set "GIT_CONFIG_GLOBAL=$AI_GITCONFIG_WITHOUT_GITHUB" || failed=1
+  with_tangled_env wire claude-outside set || failed=1
   restart_note
   return "$failed"
 }
@@ -1110,7 +1127,7 @@ cmd_tangled_apply() {
 # Undoes apply for $FORGE: the agents' variables, then its files. The login
 # stays.
 unwire() {
-  local outside work="" codex="" other last="" failed=0
+  local outside other last=""
 
   need python3
 
@@ -1120,33 +1137,23 @@ unwire() {
       other="$AI_AGENTS_DIR/tangled.gitconfig"
       ;;
     tangled)
-      outside="TG_ACCOUNT= TG_PROTOCOL="
-      work="$outside"
-      # Codex is only ever on the Tangled bot
-      codex="$outside GIT_CONFIG_GLOBAL="
+      outside="TANGLED_STATE_DIR="
       other="$AI_AGENTS_DIR/github.gitconfig"
       ;;
   esac
 
-  # Claude Code's GIT_CONFIG_GLOBAL is shared, so it only goes with the last
-  # forge
+  # GIT_CONFIG_GLOBAL is shared, so it only goes with the last forge
   if [ ! -f "$other" ]
   then
     outside="$outside GIT_CONFIG_GLOBAL="
-    work="$work GIT_CONFIG_GLOBAL="
     last=1
   fi
 
   # Unwire before deleting anything - the reverse of apply - so a failed edit
   # can't leave GIT_CONFIG_GLOBAL pointing at a file that's gone.
   # shellcheck disable=SC2086 # word splitting is the point
-  {
-    wire claude-outside remove $outside || failed=1
-    if [ -n "$work" ]; then wire claude-work remove $work || failed=1; fi
-    if [ -n "$codex" ]; then wire codex remove $codex || failed=1; fi
-  }
+  wire claude-outside remove $outside || return 1
   restart_note
-  [ "$failed" = 0 ] || return 1
 
   case "$FORGE" in
     github) rm -f "$AI_AGENTS_DIR/github.gitconfig" "$AI_SSH_CONFIG" "$AI_GITHUB_AUTH_KEY" "$AI_GITHUB_SIGNING_KEY" ;;
@@ -1154,7 +1161,7 @@ unwire() {
   esac
   if [ -n "$last" ]
   then
-    rm -f "$AI_GITCONFIG" "$AI_GITCONFIG_WITHOUT_GITHUB"
+    rm -f "$AI_GITCONFIG"
   fi
 }
 
@@ -1166,7 +1173,7 @@ cmd_remove() {
 
   case "$FORGE" in
     github) say "the automation account is still logged in at $AI_GITHUB_DIR - \`GH_CONFIG_DIR=$AI_GITHUB_DIR gh auth logout\` drops it" ;;
-    tangled) say "$AI_TANGLED_HANDLE is still logged in to tg - \`tg auth logout --account $AI_TANGLED_HANDLE\` drops it" ;;
+    tangled) say "the bot is still logged in at $AI_TANGLED_DIR - \`TANGLED_STATE_DIR=$AI_TANGLED_DIR tangled auth logout --all\` drops it" ;;
   esac
 }
 
@@ -1179,7 +1186,7 @@ my_account() {
   case "$FORGE" in
     github) personal_github_login ;;
     tangled)
-      terminal="$(tangled_terminal_account)"
+      terminal="$(tangled_account personal)"
       printf '%s\n' "${terminal#* }"
       ;;
   esac
@@ -1232,7 +1239,7 @@ key_summary() {
 }
 
 cmd_status() {
-  local personal automation="" did="" work=""
+  local personal automation="" work=""
 
   echo "GitHub"
   if command -v gh >/dev/null 2>&1
@@ -1272,25 +1279,28 @@ cmd_status() {
   fi
 
   echo "Tangled"
-  if command -v tg >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1
+  if command -v tangled >/dev/null 2>&1
   then
-    personal="$(tangled_terminal_account)"
-    did="$(tangled_did "$AI_TANGLED_HANDLE")"
-    if [ -n "$personal" ]
+    personal="$(tangled_account personal)"
+    personal="${personal:+${personal#* } (${personal%% *})}"
+    automation=""
+    if tangled_logged_in
     then
-      row "terminal" "${personal#* } (${personal%% *})"
-    else
-      row "terminal" "not logged in - tg auth login <your handle>"
+      automation="$(tangled_account automation)"
+      automation="${automation:+${automation#* } (${automation%% *})}"
+      automation="${automation:-logged in, but the session expired - config:ai-tangled login}"
     fi
+    row "terminal" "${personal:-not logged in - tangled auth login <your handle>}"
     if [ -f "$(off_marker tangled)" ]
     then
-      row "agents" "${personal:+${personal#* } too - }toggled off, toggle:ai-tangled switches them to $AI_TANGLED_HANDLE"
-    elif [ -n "$did" ]
-    then
-      row "agents" "$AI_TANGLED_HANDLE ($did)"
+      row "Claude Code" "${personal:-not logged in} too - toggled off, toggle:ai-tangled switches it to ${automation:-the bot}"
     else
-      row "agents" "not logged in - config:ai-tangled login"
+      work=""
+      [ -f "$CLAUTH_DIR/profiles/$CLAUTH_WORK_PROFILE/config.toml" ] &&
+        work=", except work sessions (clauth's $CLAUTH_WORK_PROFILE profile), which are ${personal:-yours}"
+      row "Claude Code" "${automation:-not logged in - config:ai-tangled login}$work"
     fi
+    row "Codex" "${personal:-not logged in}"
     row "agents' git" "$(identity "$AI_AGENTS_DIR/tangled-identity.gitconfig")"
     if [ -f "$AI_TANGLED_SIGNING_KEY" ]
     then
@@ -1300,16 +1310,14 @@ cmd_status() {
       row "signs with" "nothing - unsigned"
     fi
   else
-    row "tg" "not installed"
+    row "tangled" "not installed"
   fi
 
   if command -v python3 >/dev/null 2>&1
   then
     printf '%-16s GitHub: %s / Tangled: %s\n' "Claude Code" \
       "$(with_github_env wire claude-outside check)" \
-      "$(if [ -n "$did" ]; then with_tangled_env "$did" wire claude-outside check "GIT_CONFIG_GLOBAL=$AI_GITCONFIG"; else echo "not wired"; fi)"
-    printf '%-16s Tangled: %s\n' "Codex" \
-      "$(if [ -n "$did" ]; then with_tangled_env "$did" wire codex check "GIT_CONFIG_GLOBAL=$AI_GITCONFIG_WITHOUT_GITHUB"; else echo "not wired"; fi)"
+      "$(with_tangled_env wire claude-outside check)"
   fi
 
   if [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]
@@ -1325,9 +1333,8 @@ usage: config:ai-github  <login|apply|status|remove|toggle>
 
   login [flags]   log the forge's automation account in, then apply
                     github:  gh auth login flags, e.g. --with-token < token.txt
-                    tangled: tg auth login flags, e.g. --password-stdin < app-password.txt
-  apply           point the agents at it: GitHub's is for Claude Code outside
-                  work sessions, Tangled's for Claude Code and Codex
+                    tangled: tangled auth login flags, e.g. --no-browser
+  apply           point Claude Code outside work sessions at it
   status          which accounts the terminal and the agents use, on both forges
   remove          undo apply for this forge (the login stays)
   toggle          switch the agents between the forge's bot and your own

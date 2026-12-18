@@ -185,7 +185,8 @@ __personal_cd_tree() {
 # single-quoted so the variables are read when the alias runs: variables.sh is
 # sourced after this file, and a machine can point them somewhere else
 alias github='__personal_cd_tree "$PERSONAL_GITHUB_DIR"' # cd to ~/GitHub, or a path under it
-alias tangled='__personal_cd_tree "$PERSONAL_TANGLED_DIR"' # cd to ~/tangled, or a path under it
+# tngl, not tangled, which is the Tangled CLI
+alias tngl='__personal_cd_tree "$PERSONAL_TANGLED_DIR"' # cd to ~/tangled, or a path under it
 
 # MARVIN (github.com/SterlingChin/marvin-template) is a Claude Code workspace
 # that keeps goals, priorities and session logs. I keep two, ~/marvin-personal

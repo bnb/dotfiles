@@ -68,7 +68,7 @@
       "**CI/CD deploy targets**: GitHub Actions in each repo; Railway for hosted services",
       "**Network posture**: None configured",
       "**Host containment**: None; Claude Code runs on my own Mac with open internet",
-      "**Source control**: the trusted repo and its remotes, plus any repo under github.com/bnb or github.com/cutenode and my repos on tangled.org. Agents commit, push, and open PRs as per-forge bot accounts (git config ~/.config/ai-agents/gitconfig, gh config ~/.config/gh-automation)",
+      "**Source control**: the trusted repo and its remotes, plus any repo under github.com/bnb or github.com/cutenode and my repos on tangled.org. Agents commit, push, and open PRs as per-forge bot accounts (git config ~/.config/ai-agents/gitconfig, gh config ~/.config/gh-automation, tangled state ~/.config/tangled-automation)",
       "**Trusted internal domains**: localnetwork.computer, bnb.im, and their subdomains (my own sites and services)",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: happyview.localnetwork.computer (HappyView, which I host but don't maintain)",
@@ -81,7 +81,7 @@
       "### User-specific",
       "**Primary use of Claude Code**: software development on my own projects, following ~/.claude/CLAUDE.md",
       "**Trusted repo**: the repo the session started in and its remotes. In a public repo only that repo's own work belongs in commits, and secrets never do",
-      "**Org-specific CLIs**: railway, tg (tangled), gh, clauth, wrangler, vercel",
+      "**Org-specific CLIs**: railway, tangled, gh, clauth, wrangler, vercel",
       "**Standing workflow in my own repos**: agents work on `bnb/*` branches in worktrees under `.claude/worktrees/`, commit there, merge a finished branch into local `main` with `git merge --no-ff`, open the PRs I approved, merge a PR when I say so, and remove merged worktrees and branches afterward. In bnb/* and cutenode/* repos these are routine steps I ask for, not changes to shared resources"
     ],
     "allow": [
