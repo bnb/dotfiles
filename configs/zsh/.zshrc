@@ -138,10 +138,9 @@ then
   unset __personal_zcompdump
 fi
 
-# clauth and tg completions. Unflagged, and after compinit because they
-# register themselves with compdef.
+# clauth completions. Unflagged, and after compinit because they register
+# themselves with compdef.
 source "$PERSONAL_ZSH_DIR/clauth/completions.sh"
-source "$PERSONAL_ZSH_DIR/tg/completions.sh"
 
 # `claude` starts through clauth: work in work repos, the global account elsewhere
 source "$PERSONAL_ZSH_DIR/clauth/profiles.sh"

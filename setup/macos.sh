@@ -251,7 +251,7 @@ EOF
 # git-lfs because the committed .gitconfig sets the lfs filter as required, and
 # a required filter with no binary behind it fails every checkout of an LFS repo.
 # ripgrep and fd for searching, since they skip .gitignored paths like node_modules.
-MACOS_FORMULAE="git git-lfs gh opencode fnm pnpm starship python3 bash shellcheck rust ripgrep fd alyraffauf/tap/tg"
+MACOS_FORMULAE="git git-lfs gh opencode fnm pnpm starship python3 bash shellcheck rust ripgrep fd tangled/tap/tangled"
 
 # Verified against the Homebrew API. Three of these used to be wrong:
 #   google-chrome-canary        -> 404, it is google-chrome@canary

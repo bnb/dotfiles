@@ -53,7 +53,7 @@ install_apt_packages() {
 
 # One node version manager: fnm, the one PERSONAL_SETUP_FNM below loads.
 # ripgrep and fd for searching, since they skip .gitignored paths like node_modules.
-LINUX_FORMULAE="gh opencode fnm pnpm starship shellcheck rust ripgrep fd alyraffauf/tap/tg"
+LINUX_FORMULAE="gh opencode fnm pnpm starship shellcheck rust ripgrep fd tangled/tap/tangled"
 
 # linuxbrew's zsh completions ship group-writable, which zsh's compaudit
 # refuses to load from. brew's own docs tell you to do exactly this. Run after

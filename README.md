@@ -31,7 +31,7 @@ The one thing I want true on every machine I touch:
 ~/tangled/<user-or-org>/<repo>
 ```
 
-two trees, one per forge, each with a directory per user or org. `setup.sh` always creates them and it's idempotent, so `~/GitHub/bnb` and `~/tangled/bnb.im` are just *there*, on every machine, every time. muscle memory works, `cd ~/GitHub/bnb/<tab>` works, and every path in these configs can assume it. `github` and `tangled` jump to either root from anywhere (`github bnb/dotfiles` goes straight to a repo).
+two trees, one per forge, each with a directory per user or org. `setup.sh` always creates them and it's idempotent, so `~/GitHub/bnb` and `~/tangled/bnb.im` are just *there*, on every machine, every time. muscle memory works, `cd ~/GitHub/bnb/<tab>` works, and every path in these configs can assume it. `github` and `tngl` jump to either root from anywhere (`github bnb/dotfiles` goes straight to a repo).
 
 setup doesn't just `mkdir` and hope: each root and org directory is checked to be a real, writable directory afterwards, and anything that isn't (a file in the way, a root owned by someone else) shows up in the failure summary at the end. the roots follow `$PERSONAL_GITHUB_DIR` / `$PERSONAL_TANGLED_DIR` if they're set, the same as the shell does.
 
@@ -65,9 +65,8 @@ one gotcha worth writing down, because I've been caught by it: `git config --glo
 
   * [setup.sh](./setup.sh): the entry point. creates the directories, installs the tooling, clones this repo, writes `~/.zshrc`, `~/.gitconfig` and `~/.gitconfig.local`, and points `~/.ssh/config` at the 1Password agent.
   * [./configs/zsh](./configs/zsh): the majority of the configuration in this repo, all of it aimed at my zsh environment. there's a pretty good [README.md](./configs/zsh/README.md) in that directory that gives a lot more context (the environment variable flags, in particular).
-  * [./configs/ai](./configs/ai): config for the AI coding agents: putting the agents on my automation accounts instead of mine (Claude Code outside work on GitHub's, and both agents on @bot.bnb.im on Tangled), my instructions for them (with extra ones for my work repos), keeping Claude in VS Code on my work account and the desktop app on mine, the skills they share, and tracehub's git hooks for those repos. its [README.md](./configs/ai/README.md) explains how.
+  * [./configs/ai](./configs/ai): config for the AI coding agents: putting the agents on my automation accounts instead of mine (Claude Code outside work, on GitHub and on Tangled), my instructions for them (with extra ones for my work repos), keeping Claude in VS Code on my work account and the desktop app on mine, the skills they share, and tracehub's git hooks for those repos. its [README.md](./configs/ai/README.md) explains how.
   * [./configs/roast](./configs/roast): config for [Roast](https://github.com/bluesky-social/roast), the cross-model code reviewer, symlinked to where roast reads it by `setup.sh`. no key in it: roast reads that from the environment.
-  * [./configs/tg](./configs/tg): config for `tg`, the Tangled CLI, symlinked to `~/.config/tg/config.toml` by `setup.sh`. it pins my own account, so `tg` never acts as whichever account happened to log in last.
   * [.gitconfig](./.gitconfig): my basic .gitconfig, included from `~/.gitconfig`.
   * [./configs/git](./configs/git): the work git identities for the assistant-ui org's repos, mine and the GitHub bot's, and my global git excludes, symlinked to `~/.config/git/ignore` by `setup.sh`, which keep `.claude/` out of every repo.
   * [.npmrc](./.npmrc): my basic .npmrc, which zsh reads as npm's global config (`$NPM_CONFIG_GLOBALCONFIG`).

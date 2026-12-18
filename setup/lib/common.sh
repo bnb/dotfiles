@@ -387,11 +387,12 @@ ensure_homebrew() {
   return 0
 }
 
-# Third-party taps. A formula from one of these is listed by its full name
-# (alyraffauf/tap/tg) so brew can't mistake it for something in homebrew/core.
-# alyraffauf/tap is tg, the Tangled CLI the AI agents use (configs/ai), and
+# Third-party taps, as <name> or <name>=<git URL> for one that isn't on
+# GitHub. A formula from one of these is listed by its full name
+# (tangled/tap/tangled) so brew can't mistake it for something in
+# homebrew/core. tangled/tap is tangled, the Tangled CLI (configs/ai), and
 # bluesky-social/tap is Roast.
-BREW_TAPS="alyraffauf/tap bluesky-social/tap"
+BREW_TAPS="tangled/tap=https://tangled.org/tangled.org/homebrew-tap bluesky-social/tap"
 
 # Casks every platform gets. Roast only ships as a cask, and its cask has
 # linux builds, which Homebrew installs there too, checksums and all.
@@ -402,13 +403,13 @@ SHARED_CASKS="bluesky-social/tap/roast"
 # (config:infisical signs it in).
 WORK_FORMULAE="infisical"
 
-# usage: brew_trust_taps alyraffauf/tap
+# usage: brew_trust_taps bluesky-social/tap tangled/tap=https://tangled.org/tangled.org/homebrew-tap
 #
 # Always returns 0, same as brew_install_batch. Homebrew 7 won't load a formula
 # from a non-official tap until the tap is trusted, so this has to run before
 # the formulae. Older brews have no `brew trust` and don't need it.
 brew_trust_taps() {
-  local tapped tap
+  local tapped entry tap url
 
   if ! command -v brew >/dev/null 2>&1
   then
@@ -418,12 +419,16 @@ brew_trust_taps() {
 
   tapped="$(brew tap 2>/dev/null || true)"
 
-  for tap in "$@"
+  for entry in "$@"
   do
+    tap="${entry%%=*}"
+    url="${entry#"$tap"}"
+    url="${url#=}"
     if ! printf '%s\n' "$tapped" | grep -Fxq "$tap"
     then
-      log_step "brew tap $tap"
-      if ! brew tap "$tap"
+      log_step "brew tap $tap${url:+ $url}"
+      # shellcheck disable=SC2086 # no URL means no second argument
+      if ! brew tap "$tap" $url
       then
         record_failure "brew tap $tap"
         continue
@@ -459,7 +464,7 @@ brew_install_batch() {
     return 0
   fi
 
-  # --full-name so a tap formula is listed as alyraffauf/tap/tg, the way it's
+  # --full-name so a tap formula is listed as tangled/tap/tangled, the way it's
   # asked for
   installed="$(brew list "$kind" --full-name 2>/dev/null || true)"
 
@@ -790,7 +795,7 @@ write_gitconfig() {
   return 0
 }
 
-# usage: link_dotfile configs/tg/config.toml ~/.config/tg/config.toml
+# usage: link_dotfile configs/git/ignore ~/.config/git/ignore
 #
 # Symlinks a file from the repo into $HOME (or to the given path), backing up a
 # real file first. The symlink means editing the repo copy is editing the live
@@ -1256,6 +1261,35 @@ PY
   done
 }
 
+# tangled's agent skill. `tangled skill path` writes the skill for the
+# installed version into tangled's state directory and prints where, so
+# ~/.agents/skills/tangled links to that directory, with Claude Code's symlink
+# to it, and each run here brings it up to date after an upgrade.
+setup_tangled_skill() {
+  local link="$HOME/.agents/skills/tangled" skill
+
+  log_step "linking tangled's agent skill"
+  if ! command -v tangled >/dev/null 2>&1
+  then
+    log_info "tangled isn't installed - skipping"
+    return 0
+  fi
+  if [ -e "$link" ] && [ ! -L "$link" ]
+  then
+    log_warn "$link isn't a symlink - leaving it alone"
+    return 0
+  fi
+  # my own state directory, from / so no clone's pinned account gets involved
+  if ! skill="$(cd / && env -u TANGLED_STATE_DIR tangled skill path)"
+  then
+    record_failure "tangled skill path"
+    return 1
+  fi
+  mkdir -p "$HOME/.agents/skills"
+  ln -sfn "$(dirname "$skill")" "$link"
+  link_claude_skill tangled
+}
+
 # Roast, the cross-model code reviewer: configs/roast/config.yaml goes where
 # roast looks for it, which is $XDG_CONFIG_HOME/roast when that's set and
 # otherwise the OS's own config directory (on macOS that's Application
@@ -1293,7 +1327,6 @@ setup_roast() {
 finalize_shell_config() {
   write_zshrc "$@" || true
   write_gitconfig || true
-  link_dotfile configs/tg/config.toml "${XDG_CONFIG_HOME:-$HOME/.config}/tg/config.toml" || true
   link_dotfile configs/git/ignore "${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore" || true
   write_gitconfig_local || true
   write_ssh_config || true
@@ -1304,4 +1337,5 @@ finalize_shell_config() {
   enforce_ai_rules || true
   link_work_files || true
   setup_roast || true
+  setup_tangled_skill || true
 }

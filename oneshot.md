@@ -5,12 +5,11 @@ me. It's all idempotent, so re-running it on a machine that's already set up is 
 
 ## what setup.sh does on its own
 
-- creates the [directory invariant](./README.md#the-directory-invariant): `~/GitHub/bnb` and `~/tangled/bnb.im`, then verifies each one is a writable directory (the `github` and `tangled` aliases cd into them)
+- creates the [directory invariant](./README.md#the-directory-invariant): `~/GitHub/bnb` and `~/tangled/bnb.im`, then verifies each one is a writable directory (the `github` and `tngl` aliases cd into them)
 - installs homebrew if it isn't already there, and finds the prefix at runtime rather than assuming one ([configs/zsh/homebrew/prefixes.sh](./configs/zsh/homebrew/prefixes.sh) lists where it looks)
 - run as the one-liner, clones this repo to `~/GitHub/bnb/dotfiles` (or `$DOTFILES_DIR`), or pulls it if it's already there and has no uncommitted changes. `./setup.sh` uses whichever copy it's run from, as it is
 - writes a `~/.zshrc` with the right `PERSONAL_SETUP_*` flags for the platform, and a `source` line pointing at [configs/zsh/.zshrc](./configs/zsh/.zshrc)
 - writes a `~/.gitconfig` that `[include]`s the repo's [.gitconfig](./.gitconfig), so whatever `git config --global` writes stays out of the repo
-- symlinks [configs/tg/config.toml](./configs/tg/config.toml) to `~/.config/tg/config.toml`
 - symlinks [configs/git/ignore](./configs/git/ignore) to `~/.config/git/ignore`, the global git excludes
 - leaves `~/.npmrc` alone: zsh reads the repo's [.npmrc](./.npmrc) as npm's global config instead, and `config:npm` copies it into `~/.npmrc` for npm started anywhere else
 - writes the 1Password commit-signing config into `~/.gitconfig.local`, but only on a machine where `op-ssh-sign` actually exists
@@ -35,7 +34,7 @@ anything it's about to replace gets copied to `<file>.backup.<timestamp>` first.
 
 `ripgrep` and `fd` for searching, since they skip .gitignored paths like `node_modules`.
 
-`tg` is the Tangled CLI, the `gh` of Tangled, which the AI agents use to act as @bot.bnb.im ([configs/ai](./configs/ai/README.md)). it's in a third-party tap, which `setup.sh` taps and then trusts, since Homebrew 7 won't load a formula from an unofficial tap until you do.
+`tangled` is the official Tangled CLI, the `gh` of Tangled, which the AI agents use to act as @bot.bnb.im ([configs/ai](./configs/ai/README.md)). it's in Tangled's own tap, which isn't on GitHub, so `setup.sh` taps it by URL and then trusts it, since Homebrew 7 won't load a formula from an unofficial tap until you do.
 
 ### homebrew casks (macOS)
 
@@ -72,7 +71,7 @@ two things to know about it:
 
 ### Roast (both platforms)
 
-[Roast](https://github.com/bluesky-social/roast) reviews a diff with two models from different families: a finder proposes bugs and a verifier rechecks each one against the code. it only ships as a cask, in `bluesky-social/tap`, which `setup.sh` taps and trusts like `tg`'s. the cask has linux builds too, so `SHARED_CASKS` in [setup/lib/common.sh](./setup/lib/common.sh) installs it on both platforms, and brew checks the release's SHA-256 either way.
+[Roast](https://github.com/bluesky-social/roast) reviews a diff with two models from different families: a finder proposes bugs and a verifier rechecks each one against the code. it only ships as a cask, in `bluesky-social/tap`, which `setup.sh` taps and trusts like `tangled`'s. the cask has linux builds too, so `SHARED_CASKS` in [setup/lib/common.sh](./setup/lib/common.sh) installs it on both platforms, and brew checks the release's SHA-256 either way.
 
 [configs/roast/config.yaml](./configs/roast/config.yaml) gets symlinked to where roast looks: `$XDG_CONFIG_HOME/roast/config.yaml` when that's set, otherwise `~/Library/Application Support/roast/config.yaml` on macOS and `~/.config/roast/config.yaml` on linux. both roles go through tokenparty with one key, GPT as the finder and Claude as the verifier. the key isn't in the file: roast reads it from `$TOKENPARTY_API_KEY`, which the `roast` wrapper sets from 1Password for each run (step 9 below).
 
@@ -95,7 +94,7 @@ Roughly in the order I do it:
 3. **`gh auth login`**: authenticate the GitHub CLI.
 4. **`clauth login`**: add each Claude account as a clauth profile (or `clauth capture` to save the one Claude Code is already logged into). the credentials are per-machine and never go in this repo. name the work one `work`, since that's the one VS Code starts on, then `clauth rolling-token work` so VS Code's sessions don't sign each other out. in the clauth TUI, put the other accounts in the fallback chain with personal as preferred, and keep `work` out of it, so the desktop app and the terminal stay on mine. do this before the next two steps, which give every profile but `work` the bot accounts. a profile added later gets them only after `config:ai-github apply && config:ai-tangled apply`.
 5. **`config:ai-github login`**: log in the GitHub automation account that Claude Code uses instead of mine outside work sessions. sign the browser into the *automation* account before entering the code, since the code authorizes whichever account the browser is signed into. it points Claude Code at that account once it's done. see [configs/ai](./configs/ai/README.md).
-6. **`config:ai-tangled login`**: the same for Tangled, as @bot.bnb.im. the browser goes to the bot's PDS to sign in as it. `tg auth login bnb.im` logs me in too; the `tg` config pins my account, so the terminal stays me whichever logged in last.
+6. **`config:ai-tangled login`**: the same for Tangled, as @bot.bnb.im. the browser goes to the bot's PDS, so sign in there as the bot. `tangled auth login bnb.im` logs me in too, in tangled's default state directory, which the bot never touches.
 7. **`opencode auth login`**: authenticate opencode against a model provider; it's installed by brew but can't do anything until it has credentials, and those are per-machine and secret, so they never live in this repo.
 8. **`vercel login`**: sign the Vercel CLI in. the token lives in its own per-machine config, so it never goes in this repo.
 9. **tokenparty key in 1Password**: make a tokenparty key for Roast and save it in 1Password as the item [configs/roast/tokenparty.env](./configs/roast/tokenparty.env) names, then `roast doctor`. don't export it in a shell profile: setup links [configs/roast/roast](./configs/roast/roast) into `~/.local/bin`, which reads it with `op run` for each run, so agents never see it in their environment.
