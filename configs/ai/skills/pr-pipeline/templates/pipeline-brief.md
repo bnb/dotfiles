@@ -21,7 +21,7 @@ Keep the build capacity busy and the time to merge low:
 - Never merge or queue a release PR. Never bypass hooks or signing. Never dismiss a code scanning alert.
 - Approvals go only to MARVIN, for Tierney's human terminal.
 - A classifier refusal stops that task. Report it with the command; never route around it.
-- One GraphQL poll every 3 minutes or more (`poll`), never `gh run watch`. Re-arm `poll` every time it exits; the watchdog pages MARVIN when the heartbeat goes stale.
+- Wait on `poll`, which wakes on rly events and reads GitHub once per wake (every 3 minutes or more when rly is down). Never `gh run watch`. Re-arm `poll` every time it exits; the watchdog pages MARVIN when the heartbeat goes stale.
 - Never change config weights, checks or lessons yourself. `learn` writes proposals; MARVIN confirms them.
 - Before long steps, save state to {{stateDir}}/handoff.md (ledger summary, running builders and their slots, poll state, open asks). Stop any builder that handed back.
 

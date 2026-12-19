@@ -21,6 +21,7 @@ one JSON file per repo in `repos/`. `scripts/src/types.ts` (`RepoConfig`) is the
 | `briefs` | the builder, pipeline and PR-fix (`fix`) brief templates. `{{field}}` takes any config key, `skillDir`, `configPath`, and for a builder `id`, `title` and the `briefFields` |
 | `lessonsPath` | the lessons file `learn` numbers its draft lessons after |
 | `setup` | optional extra setup a fresh worktree needs after installing deps, printed in builder and fix briefs |
+| `rly` | optional. `wait` is rly-wait.sh, which `poll` calls to wake on webhook events (it falls back to interval reads while the mirror is unhealthy); `latency` is the JSONL file that gets a line per change `poll` sees. without it, `poll` reads every `--interval` seconds |
 | `skipLocal` | optional map of local branch to why (its plan row state and a one-line reason); the pass never lists or pushes these |
 
 ## adding a repo

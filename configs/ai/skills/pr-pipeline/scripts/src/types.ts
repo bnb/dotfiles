@@ -140,6 +140,8 @@ export interface RepoConfig {
 	setup?: string;
 	/** Local branches the pass never lists or pushes, each with why (its plan row state and a one-line reason). */
 	skipLocal?: Record<string, string>;
+	/** `poll` waits on rly events through the `wait` script (rly-wait.sh) and logs each change it sees to `latency`. */
+	rly?: { wait: string; latency: string };
 }
 
 export interface BacklogConfig {
