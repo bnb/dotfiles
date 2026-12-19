@@ -9,7 +9,7 @@ GitHub Actions is one shared pool, and the merge queue gets no priority in it. o
 
 ## the budget
 
-a public repo on the free plan gets 20 concurrent jobs (5 of them macOS), and the pool belongs to the whole org, so a Dependabot burst in any repo takes runners from another repo's merge groups. measure the repo's own cost once from `actions/runs/<id>/jobs`: jobs per full CI run and job-minutes per run give runs per hour. for localnetwork that's a median of 30 jobs and 252 job-minutes, about 4.8 full runs an hour, which is why a stack-wide push queues for hours. a merge group that can't get runners within its timeout (120 minutes in localnetwork's ruleset) fails for nothing, so count the runs a push adds before it happens, and start new builders only when the queue is short.
+a public repo on the free plan gets 20 concurrent jobs (5 of them macOS), and the pool belongs to the whole org, so a Dependabot burst in any repo takes runners from another repo's merge groups. measure the repo's own cost once from `actions/runs/<id>/jobs`: jobs per full CI run and job-minutes per run give runs per hour. for localnetwork that's a median of 30 jobs and 252 job-minutes, about 4.8 full runs an hour (measured 2026-12-07), which is why a stack-wide push queues for hours. a merge group that can't get runners within its timeout (120 minutes in localnetwork's ruleset) fails for nothing, so count the runs a push adds before it happens, and start new builders only when the queue is short.
 
 ## priority
 

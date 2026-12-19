@@ -5,7 +5,7 @@ description: How one session lands my approved, green PRs: it queues or merges e
 
 # merge coordinator
 
-one session moves approved, green PRs into the merge queue (or merges them where a repo has no queue), watches them land, and explains what isn't landing. it writes no code, pushes nothing, approves nothing and comments nowhere: `gh` only, no worktree. the coordinator skill runs sessions and sets the order across them; this is the narrower job of landing what's ready. the ci-coordinator skill keeps runners free for it.
+one session moves approved, green PRs into the merge queue (or merges them where a repo has no queue), watches them land, and explains what isn't landing. it writes no code, pushes nothing, approves nothing and leaves no PR comments (issue replies and the Working alongside doc only): `gh` only, no worktree. the coordinator skill runs sessions and sets the order across them; this is the narrower job of landing what's ready. the ci-coordinator skill keeps runners free for it.
 
 ## every pass
 
