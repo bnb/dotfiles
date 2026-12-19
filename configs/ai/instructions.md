@@ -51,6 +51,7 @@ standing instructions for any coding agent working with me (Tierney, they/them).
 - in PRs, issues, and replies, link the comments, runs, and source lines you mean instead of describing them. numbers come from a real run I can click through to, preferably the PR's own. state units exactly and what each number measures, and rule out other causes before blaming one. upstream bug reports I ask for also get a minimal repro.
 - replies, comments, and messages I ask for come back as paste-ready markdown here. I'll post them.
 - expensive suites run on a schedule or `workflow_dispatch`, not every PR.
+- every commit to a PR's branch, merges of the base included, refreshes that PR's Artifacts from the new head in the same step (re-shoot screenshots it changes), and each names the head it shows. don't ask for approval, queue, or call the PR done while one shows an older head.
 - **never dismiss or suppress a CodeQL or code scanning alert** in any way, and bring a suspected false positive to me with its alert link and your evidence.
 
 ## code
