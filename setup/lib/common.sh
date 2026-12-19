@@ -565,8 +565,10 @@ cargo_install_batch() {
 # `npm i -g` lives inside one node version and vanishes the moment fnm/nvm/asdf
 # switches to another. pnpm's global directory doesn't belong to any node
 # version, and its shims run whichever `node` is on $PATH. vercel is the
-# Vercel CLI, from here because brew only has it as a macOS cask.
-PNPM_GLOBALS="@yarnpkg/cli-dist vercel"
+# Vercel CLI, from here because brew only has it as a macOS cask. The language
+# servers are the programs Claude Code's svelte and typescript-lsp plugins
+# start (`svelteserver`, `typescript-language-server`, which needs `typescript`).
+PNPM_GLOBALS="@yarnpkg/cli-dist vercel svelte-language-server typescript-language-server typescript"
 
 # usage: pnpm_global_install_batch @yarnpkg/cli-dist
 #
