@@ -32,7 +32,7 @@ every new LOC issue gets one launch tag, and its description says which and why:
 - **launch-nice**: a flaky test or CI fix that keeps merges moving but doesn't block a launch PR. otherwise only the existing wave 1 and 2 issues are launch-nice.
 - **post-launch**: everything else, in Backlog with no wave. findings from audits and reviews are post-launch unless they'd stop a launch watermark's test from passing. so are review follow-ups, coverage steps, CI cost findings that don't block a merge, and anything only a plugin author or CLI power user would notice. terminal player polish is the exception: it stays launch-nice (Q-launch-3 b). an audit that's already running files its post-launch findings as one batch issue.
 
-v10101a's issues are theirs: don't tag them.
+v10101a's issues get a tag like any other. the tag only sets our order, and v10101a picks their own work.
 
 where the tags live: Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds launch-blocking, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4). launch-nice and post-launch have no Linear label. every open issue's tag is in `~/marvin-personal/content/localnetwork/launch-plan-tags.jsonl`.
 
