@@ -57,6 +57,7 @@ export function parseConfig(text: string, file: string): RepoConfig {
 			fix: expandPath(config.briefs.fix, from),
 		},
 		lessonsPath: config.lessonsPath && expandPath(config.lessonsPath, from),
+		rly: config.rly && { wait: expandPath(config.rly.wait, from), latency: expandPath(config.rly.latency, from) },
 	};
 }
 

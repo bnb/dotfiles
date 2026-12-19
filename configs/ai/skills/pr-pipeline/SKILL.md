@@ -17,7 +17,7 @@ everything repo-specific lives in a config file in [repos/](repos/) (format: [re
 |---|---|
 | `dryrun` | everything `watch` reads and ranks, with no writes at all: start here |
 | `watch` | one landing pass: fetch, one GraphQL read, merge-tree each open PR against new main and against main plus the queue (`coord merge-plan`), score risk, record conflict changes, rank actions, beat the heartbeat |
-| `poll [--interval 180]` | one GraphQL read every 3+ minutes; exits printing what changed, or "full pass due" after 15 minutes. re-arm it every time |
+| `poll [--interval 180]` | waits on rly webhook events (the config's `rly`), then one GraphQL read, debounced and at least 20 s apart; while the rly mirror is unhealthy, one read every `--interval` seconds (180 or more). exits printing what changed, or "full pass due" after 15 minutes, and logs each change to the latency file. re-arm it every time |
 | `watchdog [--max-age 600]` | exits 1 when the poll's heartbeat is stale or missing |
 | `capacity [--slow] [--heavy-in-use n]` | streams against the work-in-flight cap (only branches whose builder is still running, by `claude agents --json`), heavy slots, disk floor |
 | `next` | the backlog items free streams should take, the latest review's next picks first, or why nothing may start |
@@ -85,7 +85,7 @@ a `fail` blocks the push. fix it in a new commit.
 - never queue or merge a release PR. never bypass hooks or signing. never dismiss a code scanning alert.
 - approval asks go only to MARVIN, for my human terminal.
 - a classifier refusal stops the task. report it with the exact command; never find another route.
-- one GraphQL read per poll, every 3 minutes or more. never `gh run watch`.
+- `poll` waits on rly, not on GitHub: one GraphQL read per wake, never more than one per 20 s, and one per 3 minutes or more when it falls back. never `gh run watch`.
 - save state to the ledger before long steps (builders and their slots, poll state, open asks). stop any builder that handed back so it can't keep acting.
 - a builder's hand-back counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`, and repo-cleanup run. send a dirty one back.
 - the heartbeat file plus `watchdog` (from MARVIN's cron) catch a poll that lapsed.

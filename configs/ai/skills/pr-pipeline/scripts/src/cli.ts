@@ -8,7 +8,7 @@ import { fixBriefFields } from './brief.ts';
 import { capacity, diskFreeGiB } from './capacity.ts';
 import { fitHour, forecast, readFilters } from './ci.ts';
 import { loadConfig } from './config.ts';
-import { changes, snapshot } from './gh.ts';
+import { snapshot } from './gh.ts';
 import { Git, run } from './git.ts';
 import { beat, check, heartbeatAge, readSeen, writeSeen } from './landing.ts';
 import { asLessons, learn, nextLessonNumber } from './learn.ts';
@@ -17,6 +17,7 @@ import { liveAgents, liveBuilder, worktrees } from './live.ts';
 import { fold, readLedger, record, render } from './ledger.ts';
 import { newOutcomes } from './outcomes.ts';
 import { plan, renderActions } from './plan.ts';
+import { poll, rlyWait } from './poll.ts';
 import { evaluate, facts, runChecks } from './preflight.ts';
 import { localReady, staleRefs } from './local.ts';
 import type { LedgerEvent, Outcome, RepoConfig, State } from './types.ts';
@@ -209,24 +210,20 @@ const commands: Record<string, () => Promise<void> | void> = {
 	},
 	dryrun: () => report(assess(true)),
 	poll: async () => {
-		const interval = Math.max(180, Number(values.interval));
-		const start = Date.now();
-		const first = snapshot(run, config.repo, config.base);
-		beat(config);
-		while (Date.now() - start < Number(values.max) * 1000) {
-			await sleep(interval * 1000);
-			beat(config);
-			let next;
-			try {
-				next = snapshot(run, config.repo, config.base);
-			} catch (error) {
-				console.error(String(error));
-				continue;
-			}
-			const diff = changes(first, next);
-			if (diff.length) return console.log(diff.join('\n'));
-		}
-		console.log('full pass due');
+		const { rly } = config;
+		const diff = await poll(
+			{
+				read: () => snapshot(run, config.repo, config.base),
+				wait: rly ? rlyWait(run, rly.wait, config.repo) : () => ({ via: 'gh', why: 'no rly in the config' }),
+				sleep,
+				beat: () => beat(config),
+				now: Date.now,
+				latency: (line) => rly && appendFileSync(rly.latency, `${JSON.stringify(line)}\n`),
+				warn: console.error,
+			},
+			{ repo: config.repo, interval: Math.max(180, Number(values.interval)), max: Number(values.max) }
+		);
+		console.log(diff.length ? diff.join('\n') : 'full pass due');
 	},
 	watchdog: () => {
 		const age = heartbeatAge(config);

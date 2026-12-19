@@ -5,6 +5,7 @@
   "base": "main",
   "ciWorkflow": "ci.yml",
   "stateDir": "~/.claude/coordinator/pr-pipeline/localnetwork",
+  "rly": { "wait": "~/.claude/coordinator/rly-wait.sh", "latency": "~/.claude/coordinator/metrics/latency.jsonl" },
   "ownLogins": ["bnb", "botandbang"],
   "releasePattern": "^(chore\\(release\\)|v\\d+\\.\\d+\\.\\d+$|release/)",
   "systemPattern": "^ci[(:!]|RUSTSEC|advisory|ruleset|merge queue",

@@ -25,8 +25,7 @@ export interface Snapshot {
 	prs: Pr[];
 }
 
-// One query for main, the queue and every open PR, so a poll every 3+ minutes costs one GraphQL
-// call. Never `gh run watch` (no-gh-run-watch).
+// One query for main, the queue and every open PR, so each poll wake costs one GraphQL call. Never `gh run watch` (no-gh-run-watch).
 const QUERY = `query($owner:String!,$name:String!,$base:String!){repository(owner:$owner,name:$name){
 defaultBranchRef{target{oid}}
 mergeQueue(branch:$base){entries(first:30){nodes{pullRequest{number}}}}
