@@ -8,7 +8,7 @@ description: My conventions for Rust code (cargo-nextest, clippy, rustc_hash, In
 - tests run with cargo-nextest, lints with clippy.
 - hash maps use `rustc_hash`. prefer `IndexMap` over `BTreeMap`.
 - property tests use hegel. hegel tests get their own coverage run (`-C instrument-coverage`) held to the same thresholds as the full suite. new code brings hegel properties for each path it adds.
-- run one heavy job (coverage, mutation testing, benchmarks) at a time. they compete for CPU and each can write tens of GB.
+- Rust builds run one at a time, each with its own target dir: sharing a cargo target gave wrong results and filled the disk. otherwise follow the heavy-slots skill.
 
 ## target/ dirs
 

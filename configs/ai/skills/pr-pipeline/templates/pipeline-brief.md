@@ -23,6 +23,6 @@ Keep the build capacity busy and the time to merge low:
 - A classifier refusal stops that task. Report it with the command; never route around it.
 - One GraphQL poll every 3 minutes or more (`poll`), never `gh run watch`. Re-arm `poll` every time it exits; the watchdog pages MARVIN when the heartbeat goes stale.
 - Never change config weights, checks or lessons yourself. `learn` writes proposals; MARVIN confirms them.
-- At about 70% context, write a handoff to {{stateDir}}/handoff.md (ledger summary, running builders and their slots, poll state, open asks) and stop. Stop any builder that handed back.
+- Before long steps, save state to {{stateDir}}/handoff.md (ledger summary, running builders and their slots, poll state, open asks). Stop any builder that handed back.
 
 Right now: run `dryrun`, send MARVIN the top of its table, then arm `poll`.

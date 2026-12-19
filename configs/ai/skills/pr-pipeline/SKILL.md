@@ -45,8 +45,8 @@ each pass, on a `poll` exit or every 15 minutes:
 
 1. **watch.** run `watch` and read its table top down. rows are ranked by tier (my "merge #N" first, then PRs that change how the system runs, then external contributors, then ours), then by how close each is to landing, then lowest risk and smallest first.
 2. **land.** send `queue` and `queue-stack` rows to the merge coordinator. it checks its five rules live; you don't queue anything yourself.
-3. **unblock.** `fix-ci` rows go to a builder at once, the first failed job, not when the run ends. `merge-main` rows go to the PR's owner if that session is alive, else to a new builder: for localnetwork with `pnpm merge:main`, and only where GitHub says DIRTY or merge-tree shows a conflict. a stack's `merge-up` row runs layer by layer from the bottom, one cargo build at a time, with a replay script per layer (see the loclib v0.1.0 handoff pattern).
-4. **ask.** `ask-approval` and `report-release` rows go to MARVIN, who asks me in the human terminal. only ask when approval is the one thing left and the head CI is green.
+3. **unblock.** `fix-ci` rows go to a builder at once, the first failed job, not when the run ends. `merge-main` rows go to the PR's owner if that session is alive, else to a new builder: for localnetwork with `pnpm merge:main`, and only where GitHub says DIRTY or merge-tree shows a conflict. a stack's `merge-up` row runs layer by layer from the bottom, one cargo build at a time, with a replay script per layer: each layer gets a signed merge commit, a regen commit if regen changed anything, and fmt, clippy and nextest, then an idempotent replay script that commits and pushes it, with each layer's heads logged in a handoff file.
+4. **ask.** `ask-approval` and `report-release` rows go to MARVIN, who asks me in the human terminal. only ask when approval is the one thing left and the head CI is green or still running with no failures. approval must be on the current head.
 5. **fill capacity.** if `capacity` shows free streams and no hold, start a builder for each `next` item with `brief --id`. under the disk floor, run repo-cleanup and free disk by the disk-ram-authority order first.
 6. **push in order.** when a builder reports ready-local with a clean `preflight`, order its push: what fits this hour's CI budget goes now, the rest waits (watch prints which). a stacked layer's push costs no CI, since only bottoms run.
 7. **record.** every move goes in the ledger as it happens: `record --state`, and each CI result as `--kind ci --data '{"result":"fail","class":"budget","link":"<run>"}'`.
@@ -86,6 +86,6 @@ a `fail` blocks the push. fix it in a new commit.
 - approval asks go only to MARVIN, for my human terminal.
 - a classifier refusal stops the task. report it with the exact command; never find another route.
 - one GraphQL read per poll, every 3 minutes or more. never `gh run watch`.
-- at about 70% context, hand off (ledger summary, builders and their slots, poll state, open asks) and stop. stop any builder that handed back so it can't keep acting.
+- save state to the ledger before long steps (builders and their slots, poll state, open asks). stop any builder that handed back so it can't keep acting.
 - a builder's hand-back counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`, and repo-cleanup run. send a dirty one back.
 - the heartbeat file plus `watchdog` (from MARVIN's cron) catch a poll that lapsed.

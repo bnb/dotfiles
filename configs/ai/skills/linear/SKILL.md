@@ -34,7 +34,7 @@ every new LOC issue gets one launch tag, and its description says which and why:
 
 v10101a's issues are theirs: don't tag them.
 
-where the tags live: Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds launch-blocking, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4) (78 launch-blocking across both on 2026-12-10). launch-nice and post-launch have no Linear label. every open issue's tag is in `~/marvin-personal/content/localnetwork/launch-plan-tags.jsonl`.
+where the tags live: Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds launch-blocking, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4). launch-nice and post-launch have no Linear label. every open issue's tag is in `~/marvin-personal/content/localnetwork/launch-plan-tags.jsonl`.
 
 work in progress:
 
