@@ -31,7 +31,10 @@
       "Bash(cargo nextest *)",
       "Bash(gh run rerun *)",
       "Bash(gh workflow run *)",
-      "Edit(~/.claude/jobs/**)"
+      "Edit(~/.claude/jobs/**)",
+      "Bash(git branch -D *)",
+      "Bash(git -C * branch -D *)",
+      "Bash(railway redeploy *)"
     ],
     "ask": [
       "Bash(git push *--force*)",
@@ -47,10 +50,6 @@
     ],
     "deny": [
       "Bash(git commit *--no-verify*)",
-      "Bash(git branch -d *--force*)",
-      "Bash(git branch -d* -f*)",
-      "Bash(git branch -d* -D*)",
-      "Bash(git branch -D*)",
       "Bash(gh pr merge *--admin*)",
       "Bash(pkill *)",
       "Bash(killall *)"
