@@ -48,6 +48,7 @@ source "$PERSONAL_ZSH_DIR/general/aliases.sh"
 source "$PERSONAL_ZSH_DIR/general/correction.sh"
 source "$PERSONAL_ZSH_DIR/general/language.sh"
 source "$PERSONAL_ZSH_DIR/general/variables.sh"
+source "$PERSONAL_ZSH_DIR/general/history.sh"
 
 # check if $PERSONAL_SETUP_MACOSBREW or $PERSONAL_SETUP_LINUXBREW is true and if so, set up homebrew
 if __personal_enabled "$PERSONAL_SETUP_MACOSBREW" || __personal_enabled "$PERSONAL_SETUP_LINUXBREW"

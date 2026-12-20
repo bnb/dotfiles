@@ -15,3 +15,9 @@ export PERSONAL_TANGLED_DIR="${PERSONAL_TANGLED_DIR:-$HOME/tangled}"
 # stays a plain per-machine file and wins over this one where they overlap;
 # `config:npm` copies these settings into it for npm started outside zsh.
 export NPM_CONFIG_GLOBALCONFIG="${NPM_CONFIG_GLOBALCONFIG:-$PERSONAL_DOTFILES_PATH/.npmrc}"
+
+# gh (and other charm-based CLIs) ask the terminal for its background color and
+# cursor position to pick a theme. When the answer arrives after the command
+# exits, it lands on the prompt as junk like "11;rgb:0e0e/1111/1717". Naming the
+# style up front skips the question. Every terminal here is dark.
+export GLAMOUR_STYLE="${GLAMOUR_STYLE:-dark}"
