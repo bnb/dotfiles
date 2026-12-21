@@ -361,6 +361,25 @@ class Fixture(unittest.TestCase):
         self.assertIn("origin still has merged", notes)
         self.assertTrue(any(n.startswith("stash: stash@{0}") for n in notes), notes)
 
+    def test_repos_it_cant_survey_dont_stop_the_run(self):
+        # a new repo with no remote and no commits has no default branch
+        empty = self.root / "empty"
+        sh(self.root, "git", "init", "-q", "-b", "main", str(empty))
+        result = subprocess.run([sys.executable, str(SCRIPT), "--json", "--no-fetch", str(self.root), str(empty), str(self.repo)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.splitlines(), [
+            f"{self.root}: not a git repo",
+            f"{empty}: no commits on origin/main, origin/master, main or master yet, so nothing to compare against",
+        ])
+        self.assertEqual([r["repo"] for r in json.loads(result.stdout)], [str(self.repo)])
+
+    def test_orphan_worktree_is_kept(self):
+        orphan = self.root / "orphan"
+        sh(self.repo, "git", "worktree", "add", "-q", "--orphan", "-b", "orphan", str(orphan))
+        items, _ = self.run_script("--no-fetch")
+        self.assertEqual((items[str(orphan)]["action"], items[str(orphan)]["why"]), ("keep", "new branch with no commits yet"))
+
 
 if __name__ == "__main__":
     unittest.main()

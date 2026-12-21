@@ -216,13 +216,16 @@ class Repo:
         if fetch and git(self.main, "remote", "get-url", "origin") is not None:
             if git(self.main, "fetch", "--quiet", "--prune", "origin") is None:
                 self.notes.append("git fetch failed, so remote state may be stale")
-        self.default = next(
+        self.default = next((
             ref for ref in (
                 git(self.main, "symbolic-ref", "--short", "refs/remotes/origin/HEAD"),
                 "origin/main", "origin/master", "main", "master",
             )
             if ref and git(self.main, "rev-parse", "--verify", "--quiet", ref)
-        )
+        ), None)
+        if self.default is None:
+            # a repo with no commits yet has nothing to judge merged work against
+            return
         # work merged into a local default branch that hasn't been pushed yet is
         # just as safe to drop, for repos that merge locally and push later
         local = self.default.removeprefix("origin/")
@@ -262,6 +265,9 @@ class Repo:
 
     def merge_state(self, head, branch):
         """("merged" | "empty" | "unmerged", why)."""
+        if not head.strip("0"):
+            # a worktree on an orphan branch has no commit to compare yet
+            return "unmerged", "new branch with no commits yet"
         pr_heads = self.pr_heads.get(branch, ()) if branch else ()
         if head in pr_heads:
             return "merged", "PR merged"
@@ -474,11 +480,18 @@ def main():
         return 1
     report = []
     freed = 0
+    # one repo that can't be surveyed shouldn't cost the rest of the run
+    status = 0
     for path in args.repos:
         if git(path, "rev-parse", "--git-dir") is None:
             print(f"{path}: not a git repo", file=sys.stderr)
-            return 1
+            status = 1
+            continue
         repo = Repo(path, fetch=not args.no_fetch)
+        if repo.default is None:
+            print(f"{path}: no commits on origin/main, origin/master, main or master yet, so nothing to compare against", file=sys.stderr)
+            status = 1
+            continue
         items = survey(repo, procs)
         for item in items:
             if item["action"] == "review" and ({item.get("path"), item.get("branch")} & included):
@@ -494,7 +507,7 @@ def main():
         print(json.dumps(report, indent=2))
     if args.apply:
         log(f"freed {human(freed)}")
-    return 0
+    return status
 
 
 if __name__ == "__main__":
