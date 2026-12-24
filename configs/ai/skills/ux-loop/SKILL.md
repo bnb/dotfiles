@@ -21,7 +21,7 @@ one `config.json` per project, in MARVIN's content folder next to its task list 
 | `mistakes` | the deliberate mistakes testers make, to judge recovery |
 | `build`, `health` | how to build the binary under test, and when not to run (for the caller; the workflow does neither) |
 | `sandbox` | `root`, the `build` steps for the golden sandbox, an optional `fresh` one for first-run tasks, and the `safety` rules every tester gets |
-| `gate` | `threshold`, `rounds_in_a_row`, and per surface the tasks that are `na` or whose hand-off counts as a route (`handoff_counts`) |
+| `gate` | `threshold`, `rounds_in_a_row`, the finding severities that fail a round (`block_on`), and per surface the tasks that are `na` or whose hand-off counts as a route (`handoff_counts`) |
 | `synthesis` | how to match concerns to issues, the issue index, and the PR size |
 | `output`, `tracker`, `after` | where rounds go, where results get filed, and the project's follow-ups |
 
@@ -50,7 +50,7 @@ testers rate each surface out of 100, as the persona, over their tasks: 90+ mean
 - a task with no route on a surface is a fail there, and so is a hand-off (the surface shows a command to run somewhere else), unless the config's `handoff_counts` lists it.
 - a task the config lists as `na` on a surface is left out of that surface's rating.
 - a surface passes at `threshold` or more with no failed or no-route task. the workflow checks this itself, so a high rating over a missing route still fails.
-- the gate passes when every cluster passes on every surface for `rounds_in_a_row` full rounds in a row. a cluster with no result fails the round. targeted rounds never count toward it.
+- the gate passes when every cluster passes on every surface for `rounds_in_a_row` full rounds in a row. a cluster with no result fails the round, and so does any finding the verifier reproduced at a `block_on` severity (blocker or major for localnetwork), however high the ratings are. results.json lists those under `gate.open`. targeted rounds never count toward it.
 
 ## where results go
 

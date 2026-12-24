@@ -57,6 +57,7 @@ const SURF = Object.keys(cfg.surfaces)
 const T = cfg.gate.threshold
 const NA = cfg.gate.na || {}
 const HANDOFF = cfg.gate.handoff_counts || {}
+const BLOCK_ON = cfg.gate.block_on || []
 const previous = A.previous || loaded.previous
 
 const only = new Set([...(A.tasks || []), ...loaded.issue_tasks])
@@ -180,18 +181,21 @@ const under = Object.fromEntries(SURF.map((s) => [s, rows
   .filter((r) => r.surfaces[s].pass === false)
   .map((r) => ({ cluster: r.cluster, rating: r.surfaces[s].rating, blocked: r.surfaces[s].blocked }))
   .sort((a, b) => (a.rating ?? -1) - (b.rating ?? -1))]))
-const roundPass = !missing.length && SURF.every((s) => !under[s].length)
+const all = rows.flatMap((r) => r.findings)
+const isSevere = (f) => f.verdict && f.verdict.reproduced && (f.verdict.severity === 'blocker' || f.verdict.severity === 'major')
+// a reproduced finding at a gate severity fails the round whatever the ratings say
+const open = all.filter((f) => f.verdict && f.verdict.reproduced && BLOCK_ON.includes(f.verdict.severity)).map((f) => `${f.id} ${f.verdict.severity}: ${f.title}`)
+const roundPass = !missing.length && !open.length && SURF.every((s) => !under[s].length)
 const streak = roundPass ? ((loaded.prior && loaded.prior.streak) || 0) + 1 : 0
 // targeted rounds never count toward the gate
 const gate = KIND === 'full'
-  ? { threshold: T, round_pass: roundPass, streak, passed: streak >= cfg.gate.rounds_in_a_row, prior: loaded.prior, missing, under }
+  ? { threshold: T, round_pass: roundPass, streak, passed: streak >= cfg.gate.rounds_in_a_row, prior: loaded.prior, missing, under, open }
   : null
-const all = rows.flatMap((r) => r.findings)
 const findings = {
   total: all.length,
   reproduced: all.filter((f) => f.verdict && f.verdict.reproduced).length,
   unverified: all.filter((f) => !f.verdict).length,
-  severe: all.filter((f) => f.verdict && f.verdict.reproduced && (f.verdict.severity === 'blocker' || f.verdict.severity === 'major')).length,
+  severe: all.filter(isSevere).length,
 }
 const results = {
   round: R,
@@ -220,7 +224,7 @@ Do this:
 4. For each concern, give the fix as a product and UX design, concretely enough for a builder, with the source files involved (you may read ${A.repo} now). Push back where a tester's suggestion is wrong.
 5. ${cfg.synthesis.match} Issue index: ${cfg.synthesis.issue_index}.
 6. A per-task table: each task id, its result on each surface, and its status in ${TASKS}, so the task list can be updated.
-${gate ? `7. The gate (${T}+ on every surface of every cluster, ${cfg.gate.rounds_in_a_row} full rounds in a row): this round ${gate.round_pass ? 'passed' : 'did not pass'}, ${gate.streak} in a row, so the gate ${gate.passed ? 'has passed' : 'is still closed'}; the previous full round was ${gate.prior ? `${gate.prior.round} (streak ${gate.prior.streak})` : 'none'}. Under ${T}: ${JSON.stringify(under)}${missing.length ? `; no result from ${missing.join(', ')}, which fails the round` : ''}. Open with it: clusters at ${T}+, the three lowest on each surface, and whether this round and the one before both passed.` : '7. A targeted round never counts toward the gate: compare each task with its last full round instead.'}
+${gate ? `7. The gate (${T}+ on every surface of every cluster${BLOCK_ON.length ? ` with no reproduced ${BLOCK_ON.join(' or ')} finding` : ''}, ${cfg.gate.rounds_in_a_row} full rounds in a row): this round ${gate.round_pass ? 'passed' : 'did not pass'}, ${gate.streak} in a row, so the gate ${gate.passed ? 'has passed' : 'is still closed'}; the previous full round was ${gate.prior ? `${gate.prior.round} (streak ${gate.prior.streak})` : 'none'}. Under ${T}: ${JSON.stringify(under)}${missing.length ? `; no result from ${missing.join(', ')}, which fails the round` : ''}${open.length ? `; open ${BLOCK_ON.join(' or ')} findings, which fail the round: ${JSON.stringify(open)}` : ''}. Open with it: clusters at ${T}+, the three lowest on each surface, and whether this round and the one before both passed.` : '7. A targeted round never counts toward the gate: compare each task with its last full round instead.'}
 Write ${OUT}/synthesis.md: ${gate ? 'the gate, then ' : ''}the ratings table (cluster, persona, one column per surface), the median and minimum of each surface, the per-task table, concerns in rank order with findings and repro, then dropped findings. American English, no em dashes, no emoji.
 Return ONLY a short summary: ${gate ? 'the gate line, ' : ''}medians and minimums, tasks failed per surface, and the concern list one line each with the issues each matches.`,
   { label: 'synthesis', phase: 'Synthesize' })
@@ -229,7 +233,7 @@ return {
   round: R,
   kind: KIND,
   out: OUT,
-  gate: gate && { round_pass: gate.round_pass, streak: gate.streak, passed: gate.passed, missing, under: Object.fromEntries(SURF.map((s) => [s, under[s].map((u) => `${u.cluster} ${u.rating ?? 'unrated'}`)])) },
+  gate: gate && { round_pass: gate.round_pass, streak: gate.streak, passed: gate.passed, missing, open, under: Object.fromEntries(SURF.map((s) => [s, under[s].map((u) => `${u.cluster} ${u.rating ?? 'unrated'}`)])) },
   clusters: rows.map((r) => ({ cluster: r.cluster, ...Object.fromEntries(SURF.map((s) => [s, r.surfaces[s].rating])) })),
   findings,
   synthesis,
