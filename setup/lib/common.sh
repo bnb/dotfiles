@@ -1195,7 +1195,7 @@ PY
 # sessions too.
 enforce_ai_rules() {
   log_step "adding my guardrails to Claude Code's settings"
-  for hook in "$DOTFILES_DIR"/configs/ai/hooks/*.py
+  for hook in "$DOTFILES_DIR"/configs/ai/hooks/*.py "$DOTFILES_DIR"/configs/ai/hooks/*.sh
   do
     link_dotfile "configs/ai/hooks/${hook##*/}" "$HOME/.claude/hooks/${hook##*/}" || true
   done
