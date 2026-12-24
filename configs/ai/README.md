@@ -57,6 +57,11 @@ my own skills live in [skills/](./skills): rules from my instructions that only 
 - [repo-cleanup](./skills/repo-cleanup/SKILL.md): what agents run when they finish work in a repo. its [script](./skills/repo-cleanup/scripts/cleanup.py) removes merged worktrees and branches and Rust build output nothing's using, and lists everything it keeps and why. `python3 -m unittest discover -s configs/ai/skills/repo-cleanup/scripts` runs its tests. its [worktree janitor](./skills/repo-cleanup/scripts/worktree-janitor.sh), which the hourly open-PR census runs, archives and removes worktrees across `~/GitHub` and `~/tangled` (minus my work repos) that sat untouched for 3 days, and pages the coordinator when the disk runs low. `zsh configs/ai/skills/repo-cleanup/scripts/test-worktree-janitor.sh` runs its tests.
 - [rust](./skills/rust/SKILL.md): my Rust conventions, and keeping `target/` dirs from filling the disk.
 - [ui](./skills/ui/SKILL.md): how I want UI built and checked, and the harness every app gets.
+- [ux-loop](./skills/ux-loop/SKILL.md): persona UX rounds on a CLI or TUI and the launch gate they feed. each project is a config file in MARVIN's content folder, and the [ux-round](./workflows/ux-round.js) workflow runs a round from it.
+
+## workflows
+
+[workflows/](./workflows) holds saved Claude Code workflows. setup.sh links the folder to `~/.claude/workflows`, so each one runs by name (`/ux-round`) from any project, and a workflow saved from `/workflows` to the personal location lands here. Claude Code reads personal workflows from `$CLAUDE_CONFIG_DIR/workflows`, and a clauth session's runtime only mirrors `~/.claude` as it was when the session started, so sessions started before the link run the script by its path instead.
 
 setup.sh installs Roast's CLI but not its skill, since agents never ran it. [oneshot.md](../../oneshot.md#roast-both-platforms) covers the config and the key it needs.
 

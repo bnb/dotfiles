@@ -1055,6 +1055,24 @@ link_ai_skills() {
   return 0
 }
 
+# Saved Claude Code workflows in configs/ai/workflows, which run by name
+# (/ux-round) from any project. Claude Code reads personal workflows from
+# ~/.claude/workflows and won't save through a linked file, so the folder is
+# linked whole, and one saved from /workflows lands in the repo. A real
+# directory already there is left alone.
+link_ai_workflows() {
+  local link="$HOME/.claude/workflows"
+
+  if [ -e "$link" ] && [ ! -L "$link" ]
+  then
+    log_warn "$link isn't a symlink - leaving it alone"
+    return 0
+  fi
+  log_step "linking $link -> $DOTFILES_DIR/configs/ai/workflows"
+  mkdir -p "$HOME/.claude"
+  ln -sfn "$DOTFILES_DIR/configs/ai/workflows" "$link"
+}
+
 # Rust CLIs that ship inside a skill (configs/ai/skills/<skill>/<crate>/Cargo.toml),
 # like the coordinator's coord. `cargo install --path` rebuilds every time, so a
 # crate with nothing newer than its installed binary is skipped. The binary is
@@ -1321,6 +1339,7 @@ finalize_shell_config() {
   wire_ai_accounts || true
   link_ai_instructions || true
   link_ai_skills || true
+  link_ai_workflows || true
   install_skill_tools || true
   enforce_ai_rules || true
   link_work_files || true
