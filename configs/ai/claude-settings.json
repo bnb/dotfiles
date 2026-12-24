@@ -5,6 +5,9 @@
   },
   "includeGitInstructions": false,
   "autoCompactWindow": 300000,
+  "env": {
+    "ENABLE_PATTERN_RULES": "0"
+  },
   "permissions": {
     "allow": [
       "Bash(git worktree remove *)",
@@ -169,6 +172,22 @@
     "svelte@svelte": true,
     "typescript-lsp@claude-plugins-official": true
   },
+  "skillOverrides": {
+    "presentation-creator": "user-invocable-only",
+    "review-logging-patterns": "name-only",
+    "android-widget-builder": "off",
+    "iphone-widget-builder": "off",
+    "morning": "off",
+    "import-memory": "off",
+    "docx": "off",
+    "xlsx": "off",
+    "pptx": "off",
+    "pdf": "off"
+  },
+  "deniedMcpServers": [
+    { "serverName": "claude.ai Railway" },
+    { "serverName": "claude.ai Cloudflare Developer Platform" }
+  ],
   "extraKnownMarketplaces": {
     "svelte": {
       "source": {
