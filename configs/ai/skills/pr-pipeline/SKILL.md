@@ -1,11 +1,11 @@
 ---
 name: pr-pipeline
-description: How one agent keeps a repo's PRs flowing with little help: it keeps build capacity busy from a ranked backlog, tracks every prepared branch through explicit states in a ledger, rechecks them for conflicts each time main or the merge queue moves, runs pre-flight checks that predict CI cost and known failures before a push, orders pushes and approval asks to keep time to merge low, and logs outcomes so it can propose new checks and lessons. Use it when I say "run the pipeline", "keep the builders busy", "keep PRs moving", "be the pipeline agent", or when a coordinator hands a session a repo's whole PR flow. Not for landing approved PRs alone (merge-coordinator), runner capacity alone (ci-coordinator), or one PR's review comments (pr-feedback).
+description: One agent running a repo's whole PR flow, from ranked backlog and builders through a branch-state ledger, conflict rechecks and pre-push checks to push and ask order. Use when I say "run the pipeline", "keep the builders busy", "keep PRs moving" or "be the pipeline agent", or a coordinator hands over a repo's PR flow. Not for landing alone (merge-coordinator) or runners alone (ci-coordinator).
 ---
 
 # pr pipeline
 
-one agent per repo runs the flow from backlog to merge. it composes the other skills instead of redoing them: merge-coordinator lands, ci-coordinator manages runners, heavy-slots shares the Mac, coord answers conflict and blocker questions, and repo-cleanup frees disk. this skill adds what none of them do: a pipeline of prepared branches with states, a landing watcher that rechecks them as main moves, pre-flight before every push, and a learning loop.
+one agent per repo runs the flow from backlog to merge, and logs outcomes so it can propose new checks and lessons. it composes the other skills instead of redoing them: merge-coordinator lands, ci-coordinator manages runners, heavy-slots shares the Mac, coord answers conflict and blocker questions, and repo-cleanup frees disk. this skill adds what none of them do: a pipeline of prepared branches with states, a landing watcher that rechecks them as main moves, pre-flight before every push, and a learning loop.
 
 everything repo-specific lives in a config file in [repos/](repos/) (format: [references/config.md](references/config.md)). adding a repo adds a file there.
 
@@ -82,10 +82,9 @@ a `fail` blocks the push. fix it in a new commit.
 
 ## hard rules
 
-- never queue or merge a release PR. never bypass hooks or signing. never dismiss a code scanning alert.
-- approval asks go only to MARVIN, for my human terminal.
+- never queue or merge a release PR.
 - a classifier refusal stops the task. report it with the exact command; never find another route.
-- `poll` waits on rly, not on GitHub: one GraphQL read per wake, never more than one per 20 s, and one per 3 minutes or more when it falls back. never `gh run watch`.
+- `poll` waits on rly, not on GitHub: one GraphQL read per wake, never more than one per 20 s, and one per 3 minutes or more when it falls back.
 - save state to the ledger before long steps (builders and their slots, poll state, open asks). stop any builder that handed back so it can't keep acting.
-- a builder's hand-back counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`, and repo-cleanup run. send a dirty one back.
+- a builder's hand-back counts only once its worktree is clean and repo-cleanup ran, as the coordinator skill's hand-backs section says. send a dirty one back.
 - the heartbeat file plus `watchdog` (from MARVIN's cron) catch a poll that lapsed.

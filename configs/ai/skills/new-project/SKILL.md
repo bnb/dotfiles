@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: My default stack for starting a new project or app (SvelteKit, Vitest, Playwright, Storybook, oxlint, evlog, fnm, Electron Forge, ratatui), its dev, check, and deploy scripts, and where growing lists live. Use when scaffolding a project, choosing its tools, adding a project-level script, or adding a list that grows (providers, sites, checks).
+description: My default stack and scripts for new projects. Use when scaffolding a project or app, choosing its tools, adding a project-level script, or adding a list that grows (providers, sites, checks).
 ---
 
 # new projects

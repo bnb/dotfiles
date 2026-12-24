@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: How I want a coordinator session to run my other Claude sessions. It keeps running sessions moving while I'm away, lands many agents' PRs in a low-churn merge order, and sweeps every session for unfinished work. Use it when I say "coordinate", "I'm going to bed", "I'm walking away", "I'm heading out for a few hours" or otherwise that I'm leaving for a while, "keep everyone moving", "get these PRs merged", "what order should these merge in", "which session owns X", "what's unfinished", "what sessions have uncompleted work", or ask for status across several sessions, or take over another session's work. Not for one PR's own review comments or CI (pr-feedback) or for tidying one repo (repo-cleanup).
+description: Running my other Claude sessions, keeping them moving while I'm away, landing many agents' PRs in a low-churn order, and sweeping for unfinished work. Use when I say "coordinate", that I'm leaving ("going to bed", "walking away"), "what order should these merge in", "which session owns X" or "what's unfinished", ask for status across sessions, or hand you another session's work. Not for one PR (pr-feedback) or one repo's tidy-up (repo-cleanup).
 ---
 
 # coordinator
@@ -13,7 +13,7 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 2. **census.** run `coord census` (below) and `ListAgents`. map sessions by session id, since names change on resume, and check whether a successor already picked up a dead session's work before you assign it again. if another coordinator is running, agree with it who owns what before you act.
 3. **ledger.** open or create `~/.claude/coordinator/<yyyy-mm-dd>-<slug>.md`. read it first, write to it as you go: owners, holds (actions an owner has prepared but won't take until I approve them in its own session), head SHAs, what I've already been shown, and a "next run: diff against this" line. job tmp dirs and scratchpads vanish, and runs get cut off by usage limits, so nothing that matters lives only there.
 4. **watchers.** arm the Monitors and idle subscriptions (an empty SendMessage with `notify_when_idle`) you need. on every resume, re-arm them first: a restarted coordinator with no watchers looks idle while nothing moves.
-5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished", [pre-open-review.md](references/pre-open-review.md) before a stack or a PR that closes several issues opens (the lessons file and the grill review). they combine: landing while I'm away uses both. the sessions that queue approved PRs and manage the runner pool for you follow the merge-coordinator and ci-coordinator skills.
+5. **mode.** read the reference for the job: [away.md](references/away.md) when I'm leaving, [landing.md](references/landing.md) for merging many PRs, [sweep.md](references/sweep.md) for "what's unfinished", [pre-open-review.md](references/pre-open-review.md) before a stack or a PR that closes several issues opens (the lessons file and the grill review). they combine: landing while I'm away uses both. the sessions that queue approved PRs and manage the runner pool for you follow the merge-coordinator and ci-coordinator skills, which share [watch-and-handoff.md](references/watch-and-handoff.md).
 6. **heartbeat and pages.** at least every 25 minutes, `echo '<display name> [<8-char id>]' > ~/.claude/coordinator/heartbeat`. the stall notifier (`~/.claude/coordinator/2026-11-08-away/stall-notify.sh`) pages me when that file is 30 minutes old. inbox lines with `"page": true` come from the notifier: send each one to me with PushNotification right away, overnight too. it already limits itself to a start, an hourly reminder and a clear. with each heartbeat, also run `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --disk` and send me each `page:` line it prints the same way. it pages when free disk drops under 50 GiB or a repo's worktrees pass 40 GiB, hourly while that lasts, and once when it clears.
 
 ## owners
@@ -38,7 +38,7 @@ I run a lot of sessions at once. a coordinator keeps them moving and only brings
 
 ## checking claims
 
-other sessions' "fixed", "pushed", tallies, exit codes, and "1Password is waiting" are claims until you check them against the diff, the forge, the process list, or a test run. label numbers you didn't reproduce as the session's. when I say an agent got something wrong, check that against live state too.
+other sessions' "fixed", "pushed", tallies, exit codes and "1Password is waiting" are claims until you check them against the diff, the forge, the process list or a test run. label numbers you didn't reproduce as the session's. when I say an agent got something wrong, check that against live state too.
 
 ## talking to me
 

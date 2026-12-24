@@ -1,6 +1,6 @@
 ---
 name: ci-coordinator
-description: How one session manages GitHub Actions throughput for my repos so approved PRs land as fast as the runner pool allows: what runs, in what order, what's held, what gets cancelled or rerun, and how to measure it. Use it when I say "manage CI", "be the CI coordinator", "CI throughput", "the queue is backed up", "free up runners", "hold the stack", "rerun the failures", when runs sit queued for an hour, when a merge group is starved, and whenever a stack of PRs has just been pushed. Not for deciding which PR merges (merge-coordinator), fixing one PR's failure (pr-feedback), or heavy runs on the Mac (heavy-slots).
+description: Managing GitHub Actions throughput (what runs, holds, cancels and reruns). Use when I say "manage CI", "be the CI coordinator", "free up runners" or "hold the stack", when runs sit queued for an hour or a merge group starves, and after a stack of PRs is pushed. Not for what merges (merge-coordinator) or one PR's failure (pr-feedback).
 ---
 
 # ci coordinator
@@ -50,14 +50,12 @@ the full list, with what each one cost to learn, is in [references/rules.md](ref
 - **the diagrams check** (localnetwork) reads committed trees and the PR body from the API, so a body edit plus `rerun --failed` of that job keeps the head and the approval. a "drift passes" from a builder's staged tree means nothing.
 - never dispatch a scheduled or full-suite workflow on a branch to prove something. one dispatched scheduled run held 16 runners and starved three merge groups and main. those run on their schedule or on main, after the groups.
 
-## waiting
+## waiting, ledger and handoff
 
-the same as the merge coordinator: prwatch events, never `gh run watch`. one Monitor over `all.jsonl` (for the hold loop and run completions) and `branch-main.jsonl`, a fallback poll every 15 minutes, and a live read after each event (`coord why <n>` names a PR's blockers, a stuck or queued head run among them, in one call). before webhooks the watchers cost about 600 REST calls an hour; after, about 130. never end a turn with nothing armed; if you're about to stop, tell the coordinator why.
+read `~/.claude/skills/coordinator/references/watch-and-handoff.md` before your first wait. this role's Monitor covers `all.jsonl` (for the hold loop and run completions) and `branch-main.jsonl`.
+
+the ledger is `<date>-ci-manager.md`: each pass's time, snapshot numbers, actions, and the merge coordinator's state. HANDOFF also carries the snapshot, the hold list (branches and PRs, and which are released), runs you cancelled that still need a rerun and after what, pending reruns with the condition for each, the merge coordinator's id and what it waits on, and open proposals.
 
 ## measuring
 
 job start and end times from `actions/runs/<id>/jobs`, bucketed by 30 minutes, give concurrency; created-to-last-job gives wall time; first-job queued time gives runner wait. try one strategy at a time, long enough to measure, and keep it with the numbers or drop it. a rule of thumb becomes standing once it's held in three passes; send it to the coordinator so it reaches the standing rules. keep a living report for the repo (localnetwork's is `~/marvin-personal/content/ci-throughput-report.md`): current state, limits with evidence, strategies tried, rules of thumb, proposals with expected savings, open questions. plain prose and tables, every number linked to its run or job.
-
-## ledger and handoff
-
-the ledger is `~/.claude/coordinator/<date>-ci-manager.md`: each pass's time, snapshot numbers, actions, and the merge coordinator's state. when context runs long, write a `## HANDOFF, <time>` section from a live read: the snapshot; the hold list (branches and PRs, and which are released); runs you cancelled that still need a rerun, and after what; pending reruns with the condition for each; the merge coordinator's id and what it waits on; the waiters you ran (stop them all) and how to re-arm them; open proposals. then tell the coordinator and the merge coordinator the successor's id.

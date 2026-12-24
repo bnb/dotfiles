@@ -1,6 +1,6 @@
 ---
 name: merge-coordinator
-description: How one session lands my approved, green PRs: it queues or merges each one under five rules it checks live every time, in my order, waits on prwatch events instead of polling, and says why everything else isn't landing. Use it when I say "be the merge coordinator", "land what's approved", "queue what's green", "merge what's ready", "why isn't #N landing", when a coordinator hands a session the merging role, and whenever a stacked PR needs queueing. Not for setting a merge order across many sessions (the coordinator skill's landing mode), fixing one PR's CI or review comments (pr-feedback), or runner capacity (ci-coordinator).
+description: Landing my approved, green PRs under five live-checked rules, in my order, and saying why the rest aren't landing. Use when I say "be the merge coordinator", "land what's approved", "queue what's green" or "why isn't #N landing", when handed the merging role, or when a stacked PR needs queueing. Not for merge order across sessions (coordinator), one PR's fixes (pr-feedback) or runners (ci-coordinator).
 ---
 
 # merge coordinator
@@ -32,12 +32,12 @@ outside contributors keep moving: every pass, read their new LOC issues and thei
 
 ## stacks
 
-a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merge is not supported for stacked pull requests"). read [references/stacks.md](references/stacks.md) before touching one: groups of up to five, one re-approval ask per group, merge-async on the group's top PR in the exact argument form, and what to do when update-branch answers 403.
+a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merge is not supported for stacked pull requests"). read [references/stacks.md](references/stacks.md) before touching one: groups of up to five, one re-approval ask per group, merge-async on the bottom layer (the one based on main) in the exact argument form, and what to do when update-branch answers 403. merge-async on a layer above it fails.
 
 ## asking me for approval
 
 - ask only when approval is the one thing left: base main, mergeable, and the head's CI green or still running with no failures. pending is fine, say so. red never is: a failure gets fixed first, by its owner or a fixer, because an ask on a red PR hands me work that isn't mine.
-- check the existing approval is on the current head. APPROVED on a pre-push commit is no approval.
+- check the existing approval still counts under rule 2: on the current head, or (where the ruleset no longer dismisses stale reviews) followed only by clean main merges or screenshot-only commits. anything else after it needs a fresh approval.
 - a DIRTY, behind or stacked PR goes to its owner, not to me. re-approving it does nothing. check the owner session is alive before routing to it; if it's gone, the fix is the coordinator's to arrange, never "with its owner".
 - commands I'm to run (approval links, a secret, a dispatch) go to the Rex pane labelled `human`: `~/.claude/coordinator/human-run.sh 'cmd1' 'cmd2'` under Monitor types them one at a time. say in one line what's queued there. when the pane is missing, one `&&`-chained line is the fallback.
 - on GitHub I'm @bnb, never my name.
@@ -50,15 +50,13 @@ a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merg
 - **stale merge ref** (a guard or test that main changed): close and reopen only once `merge_commit_sha`'s first parent includes the needed main commit, then reread it after the run starts, because GitHub can recompute it again. if the queue refuses over CodeQL after one reopen, a second won't help; the owner pushes a commit.
 - **main goes red**: stop queueing, link the run, resume once main's CI on the new head is green. the coordinator may waive a red that's only on a push-only job; write the waiver in the ledger.
 
-## waiting
+## waiting, ledger and handoff
 
-never `gh run watch`: it alone used up the bot account's 5,000 REST calls an hour. wait on prwatch events instead (`~/.claude/coordinator/prwatch/README.md`): one Monitor on `tail -n0 -F` over the `pr-<n>.jsonl` files you care about plus `branch-main.jsonl`, filtered to `pull_request`, `pull_request_review`, `merge_group`, completed `workflow_run` and `forwarder_restarted`. after an event, read live once and act. `forwarder_restarted`, or the Mac waking, means read every watched PR once. mergeability has no event, so run `coord why --watch <clone> <pr>...` in the background: when main moves it rechecks each PR's conflicts locally and appends a `conflict` line to that PR's events file only when the state changes. `merge_commit_sha` still has no event, so one GraphQL query every 15 minutes covers it. the forwarders belong to the coordinator; never start `gh webhook forward` yourself. Monitors end at 30 minutes, so re-arm, and never end a turn with nothing armed.
+read `~/.claude/skills/coordinator/references/watch-and-handoff.md` before your first wait. this role watches the `pr-<n>.jsonl` files of the PRs you care about plus `branch-main.jsonl`, and runs `coord why --watch` on them.
 
-## ledger and handoff
+the ledger is `<date>-merge-coordinator.md`: the pass time, what you queued and why, every open PR with a one-line reason it isn't queueable, head SHAs, and what you've already reported. HANDOFF also carries main's SHA and the queue, each ready PR with head and CI run, each hold and why, each stack's current group and state, and other repos' release PRs to leave alone.
 
-the ledger is `~/.claude/coordinator/<date>-merge-coordinator.md`. read it on every resume and write as you go: the pass time, what you queued and why, every open PR with a one-line reason it isn't queueable, head SHAs, and what you've already reported. when context runs long, write a `## HANDOFF, <time>` section and ask the coordinator for a successor. HANDOFF carries, from a live read: main's SHA and the queue; each ready PR with head and CI run; each hold and why; each stack's current group and state; standing decisions (waivers, exceptions, who granted them); other repos' release PRs to leave alone; the waiters you ran (stop them all at handoff) and how to re-arm them. the successor reads this skill, then the ledger from the last HANDOFF down.
-
-a fixer's "pushed" or "done" counts only once its worktree is clean (`git -C <worktree> status --porcelain` prints nothing): committed and pushed, or archived with `~/.claude/skills/repo-cleanup/scripts/worktree-janitor.sh --archive <worktree>`. send a dirty one back before you record it.
+a fixer's "pushed" or "done" counts only once its worktree is clean, as the coordinator skill's hand-backs section says. send a dirty one back before you record it.
 
 ## reporting
 

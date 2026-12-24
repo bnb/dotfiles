@@ -1019,7 +1019,7 @@ link_ai_instructions() {
   return 0
 }
 
-# usage: link_claude_skill roast
+# usage: link_claude_skill tangled
 #
 # Gives Claude Code the same relative symlink into ~/.agents/skills (which
 # Codex reads as is) that the Skills CLI makes. A real directory already there
@@ -1295,9 +1295,8 @@ setup_tangled_skill() {
 # Roast, the cross-model code reviewer: configs/roast/config.yaml goes where
 # roast looks for it, which is $XDG_CONFIG_HOME/roast when that's set and
 # otherwise the OS's own config directory (on macOS that's Application
-# Support, not ~/.config). Its agent skill goes in ~/.agents/skills with Claude
-# Code's symlink to it, the same as Television's. --force because the skill
-# changes with each release, and a copy from the last one would stop it.
+# Support, not ~/.config). Its agent skill isn't installed: agents never ran a
+# review in the seven weeks it was, and its description cost every session.
 setup_roast() {
   local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
@@ -1308,19 +1307,6 @@ setup_roast() {
   link_dotfile configs/roast/config.yaml "$config_home/roast/config.yaml" || true
   # The wrapper reads the tokenparty key from 1Password per run, so nothing exports it.
   link_dotfile configs/roast/roast "$HOME/.local/bin/roast" || true
-
-  log_step "installing roast's agent skill"
-  if ! command -v roast >/dev/null 2>&1
-  then
-    log_info "roast isn't installed - skipping"
-    return 0
-  fi
-  if ! roast skill install --dir "$HOME/.agents/skills" --force
-  then
-    record_failure "roast skill install"
-    return 1
-  fi
-  link_claude_skill roast
 }
 
 # Shared tail end of both platforms

@@ -1,6 +1,6 @@
 ---
 name: pr-feedback
-description: How I want review comments, review bots, CI failures, and chained or stacked PRs handled on a PR that's already open. Use when I say "address feedback", "make the bots happy", "make CI happy", "fix conflicts", or "make it mergeable", when a bot (CodeRabbit, Copilot, Greptile, Claude) has commented, when CI failed on an open PR, or when working on PRs that build on each other or a gh stack. Not for drafting a new PR or reviewing a diff before a PR exists.
+description: Handling an open PR's review comments, bot reviews, CI failures and conflicts, and PRs chained or stacked on each other. Use for "address feedback", "make the bots happy", "make CI happy", "fix conflicts" or "make it mergeable", and when a review bot commented or CI failed on an open PR. Not for drafting a PR or reviewing a diff before one exists.
 ---
 
 # PR feedback
@@ -25,4 +25,4 @@ a PR that builds on another one targets the branch below it, and gets its base m
 - where main requires a CodeQL default-setup scan, push a chained branch only once it targets main. default setup scans only PRs into the default branch, so a PR whose checks ran against another base stays blocked after the retarget until something pushes to it.
 - "fix conflicts" or "make it mergeable" means merging each base in, bottom-up, with local checks on each branch. it's done when GitHub shows every PR in the chain as mergeable.
 
-[gh stack](https://github.com/github/gh-stack) is only for when I say "rebase" or "restack". `gh stack view --short` shows the stack and which branches need a rebase, and `gh stack sync` rebases each branch onto its parent and pushes them all with `--force-with-lease`. when it stops on a conflict, resolve it bottom-up, run local checks on each branch, then sync again.
+you make the [gh stack](https://github.com/github/gh-stack) when the PRs open, as my instructions say, but its rebasing is only for when I say "rebase" or "restack". `gh stack view --short` shows the stack and which branches need a rebase, and `gh stack sync` rebases each branch onto its parent and pushes them all with `--force-with-lease`. when it stops on a conflict, resolve it bottom-up, run local checks on each branch, then sync again.
