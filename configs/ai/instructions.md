@@ -83,6 +83,7 @@ standing instructions for any coding agent working with me (Tierney, they/them).
 ## writing
 
 - **never use em dashes (U+2014)** anywhere, HTML entities included. restructure the sentence instead. this rule is for what you write and is enforced only by the agent-side edit hook: never add a lint, test or CI check for it, and remove any you find.
+- American spellings everywhere (color, behavior, canceled, gray, license), code and identifiers included. names other systems own stay as they are.
 - user-facing copy is as short as an ordinary web app's: one-line hints and empty states, short labels.
 - write like a person, with no AI tells (forced triads, "not X but Y", inflated claims, filler). run a humanizer pass on docs, comments, PR bodies and commit messages.
 - no emoji in replies, docs, comments, commits or PR bodies. UI only when the design calls for it.
