@@ -1,6 +1,6 @@
 ---
 name: atproto
-description: My conventions for AT Protocol apps (lexicons, at:// URIs, HappyView AppViews, Atmosphere account sign-in, at-tags, standard.site). Use when working on anything built on the AT Protocol or Bluesky.
+description: My AT Protocol conventions. Use when working on anything built on the AT Protocol or Bluesky (lexicons, at:// URIs, HappyView, Atmosphere sign-in, at-tags, standard.site).
 ---
 
 # AT Protocol

@@ -19,7 +19,7 @@ me. It's all idempotent, so re-running it on a machine that's already set up is 
 - links [configs/ai/instructions.md](./configs/ai/instructions.md) in as Claude Code's and Codex's user instructions, and on a machine with `~/GitHub/assistant-ui`, the work instructions above those checkouts
 - adds my agent guardrails (no attribution lines, pushes asking first) to Claude Code's settings and Codex's rules, and links my own skills from [configs/ai/skills](./configs/ai/skills) for both agents. details in [configs/ai](./configs/ai/README.md#guardrails)
 - on a machine with `~/GitHub/assistant-ui`, starts Claude in VS Code on the work clauth profile, so it doesn't share an account with the Claude desktop app, and on macOS keeps `clauth daemon` running under launchd. details in [configs/ai](./configs/ai/README.md#claude-accounts)
-- installs [Roast](https://github.com/bluesky-social/roast), the cross-model code reviewer, links [configs/roast/config.yaml](./configs/roast/config.yaml) to where roast reads its config, and installs its agent skill. details [below](#roast-both-platforms)
+- installs [Roast](https://github.com/bluesky-social/roast), the cross-model code reviewer, links [configs/roast/config.yaml](./configs/roast/config.yaml) to where roast reads its config. details [below](#roast-both-platforms)
 - sets up [Television](https://television.run), the display my agents put things on: `tv` as a pnpm global, its skills for Codex, and its server as a login service (launchd or systemd). details [below](#television-both-platforms)
 
 anything it's about to replace gets copied to `<file>.backup.<timestamp>` first.
@@ -75,7 +75,7 @@ two things to know about it:
 
 [configs/roast/config.yaml](./configs/roast/config.yaml) gets symlinked to where roast looks: `$XDG_CONFIG_HOME/roast/config.yaml` when that's set, otherwise `~/Library/Application Support/roast/config.yaml` on macOS and `~/.config/roast/config.yaml` on linux. both roles go through tokenparty with one key, GPT as the finder and Claude as the verifier. the key isn't in the file: roast reads it from `$TOKENPARTY_API_KEY`, which the `roast` wrapper sets from 1Password for each run (step 9 below).
 
-`roast skill install --dir ~/.agents/skills --force` puts its skill where Codex reads it, and Claude Code gets a symlink to it, the same as Television's. `--force` because the skill changes with each release. `roast doctor` checks all of it. it runs a short tool loop against each model, so it isn't free.
+setup doesn't install roast's agent skill: agents never ran a review in the seven weeks it was there, and its description loaded into every session. `roast doctor` checks the setup. it runs a short tool loop against each model, so it isn't free. it runs a short tool loop against each model, so it isn't free.
 
 roast asks once per repo, on the first interactive review, whether to install its pre-commit gate. setup never turns that on.
 

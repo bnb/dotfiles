@@ -1,6 +1,6 @@
 ---
 name: ui
-description: My rules for building and checking user interfaces (web apps, Electron, native, browser extensions): matching the app's design language, widths to check, no flashes or layout shift, never blocking on data, loading, empty and error states with Storybook stories, session handling, persisted state and additive imports, and the accessibility and Lighthouse checks that count as done. Use whenever you build, change, fix, or review screens, components, styles, or layout, including a small visual bug, design variants, and app harnesses that click through every screen. Not for backend endpoints, CLI commands, or writing PRs and docs.
+description: My rules for building and checking UI in web apps, Electron, native apps and extensions. Use whenever you build, change, fix or review screens, components, styles or layout, a small visual bug or design variants included, or build an app harness. Not for backend, CLI, PR or docs work.
 ---
 
 # UI and design

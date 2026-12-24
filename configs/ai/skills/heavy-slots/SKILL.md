@@ -1,6 +1,6 @@
 ---
 name: heavy-slots
-description: How sessions share one Mac for heavy runs (Rust builds, coverage, Docker, Playwright and e2e, full Storybook, fuzzing, mutation, release builds, screenshot proofs) through a small number of slots a coordinator hands out. Use it when you're about to start a heavy run while other sessions are working, when a session asks for a slot, when you're coordinating several builders, when the disk is filling or the machine is crawling, and when resuming after a shutdown killed queued jobs. Not for CI runners, which have their own capacity.
+description: Sharing the Mac's slots for heavy runs (Rust builds, coverage, Docker, e2e, Storybook, fuzzing, release builds, screenshot proofs). Use before a heavy run while other sessions work, when granting or asking for a slot, when the disk fills or the Mac crawls, and after a shutdown killed queued jobs. Not for CI runners.
 ---
 
 # heavy slots

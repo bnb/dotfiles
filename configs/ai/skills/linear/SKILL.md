@@ -1,6 +1,6 @@
 ---
 name: linear
-description: How I plan cutenode/localnetwork's work in Linear (team LOC) and what you may write there without asking. Use whenever you start localnetwork work, find a problem, reach a conclusion worth acting on (an audit, a decision, a plan), open a localnetwork pull request, or read, file or comment on a LOC issue, pick up LOC work, or run or coordinate a backlog sweep there. For going through LOC's Triage queue, use linear-triage.
+description: How cutenode/localnetwork's work runs through Linear team LOC and what you may write there. Use when starting localnetwork work or a LOC backlog sweep, reading, filing or commenting on a LOC issue, reaching a finding or decision worth an issue, or opening a localnetwork PR. Triage queue: linear-triage.
 ---
 
 # linear

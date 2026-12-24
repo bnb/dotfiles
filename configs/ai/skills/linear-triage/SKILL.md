@@ -1,6 +1,6 @@
 ---
 name: linear-triage
-description: Go through the LOC team's Triage queue in Linear (cutenode/localnetwork) and propose status, priority, labels, project and relations for each issue, for my approval before anything changes. Use when I ask to triage LOC, clear its Triage queue, or plan what to pick up next there.
+description: Propose status, priority, labels, project and relations for each issue in LOC's Linear Triage queue, changing nothing until I pick rows. Use when I ask to triage LOC or clear its Triage queue.
 ---
 
 # triage the LOC queue
