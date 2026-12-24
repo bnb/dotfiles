@@ -9,10 +9,10 @@ load the `linear` skill first. nothing in Linear changes until I pick rows.
 
 ## 1. gather
 
-`list_issues` with `team: "LOC"`, `state: "triage"`. for each issue:
+`ListIssues` with `view: {type: "Team", teamId, facet: "triage"}` (LOC's team id is in the `linear` skill). for each issue:
 
-- read it and its comments (`get_issue`, `list_comments`).
-- look for duplicates and related work: `list_issues` with `query` on its key terms, `includeArchived: true`, across every status.
+- read it and its comments (`RetrieveEntities` selecting `description`, `comments`, `relations` and `syncedWith`).
+- look for duplicates and related work: `SearchEntities` with `entityType: "Issue"`, `queries` of its key terms and `includeArchived: true`.
 - check whether `main` already fixed it: `git -C /Users/cyren/GitHub/cutenode/localnetwork log origin/main`, `gh pr list -R cutenode/localnetwork --state merged --search "<terms>"`, and the code it names.
 
 ## 2. propose
@@ -27,7 +27,7 @@ one row per issue:
 - **launch tag**: launch-blocking (project Launch), launch-nice or post-launch, under the `linear` skill's "until launch" rules, naming the rule that fits.
 - **relations**: blocked by, related to, or a parent.
 - **description**: if it doesn't say the outcome, where in the code, and how to test it, propose the missing sentences. they follow the `linear` skill's rules for synced text.
-- **bot-ready**: only for an issue that isn't synced to GitHub (no `github.com/…/issues` link in its attachments), and only when it names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision.
+- **bot-ready**: only for an issue that isn't synced to GitHub (no synced `github` entry in `syncedWith`), and only when it names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision.
 
 every row carries its evidence: links to the duplicate, the merged pull request, or the code line.
 
@@ -37,4 +37,4 @@ publish the rows as the checkbox table my instructions describe for choosing amo
 
 ## 4. apply
 
-for the picked rows only, one `save_issue` per issue: `state`, `priority`, `estimate`, `project`, `addLabels` (never `labels`, which replaces the whole set), `blockedBy`, `relatedTo`, `parentId` or `duplicateOf`, the description additions, and `bot-ready` in `addLabels` where proposed (check again that the issue isn't synced first). then list what changed, with LOC ids.
+for the picked rows only, one `UpdateIssue` per issue (`issue: {id}`): `state`, `priority`, `estimate`, `project`, `labels: [{type: "add", labels: [{name}]}]` (add only, never remove what's there), `issueRelations` (`isBlockedBy`, `isRelatedTo`, `isDuplicateOf`) or `parent`, the description additions, and `bot-ready` as an added label where proposed (check again that the issue isn't synced first). relation and parent ids are UUIDs. then list what changed, with LOC ids.

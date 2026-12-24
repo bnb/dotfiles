@@ -5,13 +5,13 @@ description: How cutenode/localnetwork's work runs through Linear team LOC and w
 
 # linear
 
-localnetwork's issues live in the Localnetwork team (`LOC`) of the `localnetwork` Linear workspace, synced both ways with the issues in [cutenode/localnetwork](https://github.com/cutenode/localnetwork), which is public. the repo's [CONTRIBUTING.md](https://github.com/cutenode/localnetwork/blob/main/.github/CONTRIBUTING.md#issues-and-planning) has the workflow people follow. this adds what you do. use the Linear MCP tools (`get_issue`, `list_issues`, `save_comment`, `save_issue`, `save_document`, `save_status_update`).
+localnetwork's issues live in the Localnetwork team (`LOC`) of the `localnetwork` Linear workspace, synced both ways with the issues in [cutenode/localnetwork](https://github.com/cutenode/localnetwork), which is public. the repo's [CONTRIBUTING.md](https://github.com/cutenode/localnetwork/blob/main/.github/CONTRIBUTING.md#issues-and-planning) has the workflow people follow. this adds what you do. use the Linear MCP tools: `SearchEntities` and `RetrieveEntities` to find and read, `ListIssues` for a team view, and `CreateIssue`, `UpdateIssue`, `PostComment`, `CreateDocument` and `CreateProjectUpdate` to write. most inputs take UUIDs, so look the id up first. LOC is `team: {key: "LOC"}` where a tool takes a key, and team id `26c9ea6e-192d-4d76-95e1-e89e5ddb3a8f` where it needs one.
 
 ## issues first
 
 every piece of localnetwork work runs from a LOC issue, so other people can see it and work alongside us.
 
-- file the issue when the discovery is made or the conclusion is reached (an audit finding, a bug you hit, a decision I made, a plan), before the branch exists. check `list_issues` for one that already covers it first.
+- file the issue when the discovery is made or the conclusion is reached (an audit finding, a bug you hit, a decision I made, a plan), before the branch exists. check `SearchEntities` (`entityType: "Issue"`) for one that already covers it first.
 - an issue says the outcome, where in the code, and how to test it, so someone else could do it from the issue alone.
 - branch as `bnb/loc-<n>-<feature>`, and every pull request says `Fixes LOC-<n>` (or `Part of LOC-<n>` when it's one of several).
 - never use the `no-issue` label to get past the PR issue check. if work has no issue yet, file one and link it.
@@ -45,7 +45,7 @@ work in progress:
 
 ## what syncs to GitHub is public
 
-a LOC issue is synced when its attachments include a `github.com/cutenode/localnetwork/issues/…` link (`get_issue` with `attachments`). a synced issue's title, description and labels, and the comment thread whose first comment is from "GitHub", show up on the public GitHub issue. labels sync too: LOC-109's `bug, locallibrary` are #279's.
+a LOC issue is synced when its `syncedWith` has a `github` entry with `synced: true` (`RetrieveEntities` selecting `syncedWith`). its attachments don't show the link. a synced issue's title, description and labels, and the comment thread whose first comment is from "GitHub", show up on the public GitHub issue. labels sync too: LOC-109's `bug, locallibrary` are #279's.
 
 - never write agent wording (agents, AI, Claude, sessions, skills) in synced issue text or in a GitHub-synced comment thread. no machine paths, account names or secrets there either. write it the way a person working on the project would.
 - never apply `bot-ready` to a synced issue. it's for Linear-only issues.
@@ -56,10 +56,12 @@ don't set In Progress, In Review or Done by hand: the linked pull request or `bn
 
 ## what you write without asking
 
-- **findings on an issue you worked on**: a new top-level comment (`save_comment` with `issueId`, no `parentId`). it stays in Linear. never reply in the thread whose first comment is from "GitHub" ("This comment thread is synced to a corresponding GitHub issue"): replies there are posted on the GitHub issue. I copy over what should be public.
+- **findings on an issue you worked on**: a new top-level comment (`PostComment` with `target: {type: "Issue", id}`; a `Comment` target replies in that thread instead). it stays in Linear. never reply in the thread whose first comment is from "GitHub" ("This comment thread is synced to a corresponding GitHub issue"): replies there are posted on the GitHub issue. I copy over what should be public.
 - **an issue for work you're starting**, as in issues first above: a new issue with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
-- **a problem you found that isn't your task**: a new issue in Triage (`save_issue`, team `LOC`, `state: "Triage"`; with no status the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) and a `relatedTo` link to the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
-- **a sweep batch's report**: a document on the `Backlog sweep` project (`save_document`), titled with the branch name. the coordinator posts one project status update (`save_status_update`) when the sweep ends.
+- **a problem you found that isn't your task**: a new issue in Triage (`CreateIssue` with `team: {key: "LOC"}` and `state: {type: "triage"}`; with no state the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) and `relationships: [{isRelatedTo: <uuid>}]` pointing at the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
+- **a sweep batch's report**: a document on the `Backlog sweep` project (`CreateDocument` with `parent: {type: "Project", id}`), titled with the branch name. the coordinator posts one project update (`CreateProjectUpdate`) when the sweep ends.
+
+the MARVIN session (a `~/marvin-*` workspace) follows its own CLAUDE.md instead, so it may close, cancel, prioritize and assign LOC issues on its own judgment and report after. every other agent follows this section.
 
 anything else waits for me: priority, estimate, project, assignee, labels on an existing issue, closing, cancelling, marking duplicates, and deleting. put those in your report as proposals.
 
@@ -77,7 +79,7 @@ say "partly fixed" or "not fixable here" plainly, with why (needs hardware, a re
 
 ## picking up work
 
-work comes from the "Free to take" team view: the `bot-ready` label in Backlog or Todo, which `list_issues` with `team: "LOC"`, `label: "bot-ready"` and each of those states also finds. the label means the issue names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision. skip an issue whose "blocked by" relations aren't Done (`get_issue` with `includeRelations`). when several sessions work LOC at once, give each one area label (`locallibrary: player`, `web: epk`) so their branches don't touch the same files, and start blocked work only after what blocks it merges.
+work comes from the "Free to take" team view: the `bot-ready` label in Backlog or Todo, which `ListIssues` also finds with `view: {type: "Team", teamId, facet: "all"}` and `filter: {labels: {$any: "bot-ready"}, status: {$is: ["Backlog", "Todo"]}}`. the label means the issue names the outcome, where in the code, and how to test it, and needs no hardware, real account or decision. skip an issue whose "blocked by" relations aren't Done (`RetrieveEntities` selecting `relations`). when several sessions work LOC at once, give each one area label (`locallibrary: player`, `web: epk`) so their branches don't touch the same files, and start blocked work only after what blocks it merges.
 
 ## who's on it
 
@@ -89,7 +91,7 @@ work comes from the "Free to take" team view: the `bot-ready` label in Backlog o
 
 ## labels
 
-if a label you need is missing in LOC, create it (`save_issue_label` with `teamId`) with the same name, colour and description as [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
+if a label you need is missing in LOC, create it (`CreateIssueLabel` with `team: {key: "LOC"}`) with the same name, colour and description as [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
 
 ## writing
 
