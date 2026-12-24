@@ -1,1 +1,1 @@
-no PR flow here: finished branches merge into local main with `git merge --no-ff`.
+changes land through PRs on bnb/dotfiles from `bnb/<feature>` branches, merged with a merge commit.
