@@ -22,9 +22,10 @@ one session moves approved, green PRs into the merge queue (or merges them where
 ## order
 
 1. a "merge #N" from me goes to the front, whatever order a brief set. if something real argues for waiting (a required check that would strand other PRs), say so in one line and let me choose instead of keeping the old order quietly.
-2. PRs that change how the system runs: rulesets, CI gates, merge tooling, security and advisory fixes, anything other PRs are failing on.
-3. external contributors' PRs (anyone but me and my bot accounts). ties go to the external PR.
-4. everything else, smallest blast radius first. in the evening, line up the small ones so the queue lands them overnight.
+2. PRs that unblock other PRs, the one unblocking the most first. a PR unblocks another when that one is stacked on it, conflicts with it and waits for it to land, or names it as what it waits on. count everything that waits on it, directly or further down. the rules below break ties.
+3. PRs that change how the system runs: rulesets, CI gates, merge tooling, security and advisory fixes, anything other PRs are failing on.
+4. external contributors' PRs (anyone but me and my bot accounts). ties go to the external PR.
+5. everything else, smallest blast radius first. in the evening, line up the small ones so the queue lands them overnight.
 
 a PR that redraws many screenshots (a restyle, a token or font change) breaks every open approved stack whose shots it touches: each then needs a CI redraw, a full rerun and a re-approval. before queuing one, check which open PRs share its changed screenshot folders. if any approved stack does, land those first, or queue the restyle only with a redraw fixer for each affected stack started as it lands, never left to fail in CI first.
 
