@@ -21,7 +21,7 @@ every piece of localnetwork work runs from a LOC issue, so other people can see 
 
 these hold from 2026-12-10 until launch's first week is over (W8 in the launch plan, `~/marvin-personal/content/localnetwork/launch-plan.md`, section 4).
 
-every new LOC issue gets one launch tag, and its description says which and why:
+every new LOC issue gets one launch tag (a label from the LOC `launch` label group) and a priority, and its description says which tag and why:
 
 - **launch-blocking** only when one of these is true:
   1. it `blocks` an issue in the Launch project (a Linear relation, not prose), or it fixes a failing or flaky check that stops a launch-blocking PR from merging.
@@ -29,16 +29,18 @@ every new LOC issue gets one launch tag, and its description says which and why:
   3. it's a launch step only I can do. it goes on LOC-820 and my launch checklist.
 
   file it in the Launch project.
-- **launch-nice**: a flaky test or CI fix that keeps merges moving but doesn't block a launch PR. otherwise only the existing wave 1 and 2 issues are launch-nice.
-- **post-launch**: everything else, in Backlog with no wave. findings from audits and reviews are post-launch unless they'd stop a launch watermark's test from passing. so are review follow-ups, coverage steps, CI cost findings that don't block a merge, and anything only a plugin author or CLI power user would notice. terminal player polish is the exception: it stays launch-nice (Q-launch-3 b). an audit that's already running files its post-launch findings as one batch issue.
+- **launch-nice**: a flaky test or CI fix that keeps merges moving but doesn't block a launch PR. otherwise only issues already tagged launch-nice (the plan's old waves 1 and 2) are launch-nice.
+- **post-launch**: everything else, in Backlog. findings from audits and reviews are post-launch unless they'd stop a launch watermark's test from passing. so are review follow-ups, coverage steps, CI cost findings that don't block a merge, and anything only a plugin author or CLI power user would notice. terminal player polish is the exception: it stays launch-nice (Q-launch-3 b). an audit that's already running files its post-launch findings as one batch issue.
+
+priority is separate from the tag: the tag sets the broad order, and priority (Urgent to Low) ranks an issue among the others with the same tag. urgent is for data loss, security, a broken main, CI or release, or work its group waits on.
 
 v10101a's issues get a tag like any other. the tag only sets our order, and v10101a picks their own work.
 
-where the tags live: Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds launch-blocking, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4). launch-nice and post-launch have no Linear label. every open issue's tag is in `~/marvin-personal/content/localnetwork/launch-plan-tags.jsonl`.
+where the tags live: the LOC label group `launch` (launch-blocking, launch-nice, post-launch), one label per issue. the label is the truth. Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) follows the launch-blocking label, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4). like other labels, these sync to the GitHub issue.
 
 work in progress:
 
-- six streams at most. until launch-blocking build work hits zero (W5), at least four work launch-blocking issues, in this order: in-flight launch PRs (review fixes, rebases, CI), LOC-1274 and the lexicon prerequisites (LOC-764, LOC-1007), release and deploy ops, then the prepare checklist and the CLI contract. the other two take launch-nice wave 1 work or flake fixes.
+- six streams at most. until launch-blocking build work hits zero (W5), at least four work launch-blocking issues, in this order: in-flight launch PRs (review fixes, rebases, CI), LOC-1274 and the lexicon prerequisites (LOC-764, LOC-1007), release and deploy ops, then the prepare checklist and the CLI contract. the other two take launch-nice High work or flake fixes.
 - one Rust stream at a time, two heavy ones at most. a new builder starts only while the merge queue is under 2 hours.
 - a stream blocked on one of my steps for more than a day stops. the step goes on my sitting list.
 - no new audit, review pass or research agent starts unless a launch-blocking issue needs its output.
@@ -57,8 +59,8 @@ don't set In Progress, In Review or Done by hand: the linked pull request or `bn
 ## what you write without asking
 
 - **findings on an issue you worked on**: a new top-level comment (`PostComment` with `target: {type: "Issue", id}`; a `Comment` target replies in that thread instead). it stays in Linear. never reply in the thread whose first comment is from "GitHub" ("This comment thread is synced to a corresponding GitHub issue"): replies there are posted on the GitHub issue. I copy over what should be public.
-- **an issue for work you're starting**, as in issues first above: a new issue with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml).
-- **a problem you found that isn't your task**: a new issue in Triage (`CreateIssue` with `team: {key: "LOC"}` and `state: {type: "triage"}`; with no state the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) and `relationships: [{isRelatedTo: <uuid>}]` pointing at the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
+- **an issue for work you're starting**, as in issues first above: a new issue with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) plus its launch label.
+- **a problem you found that isn't your task**: a new issue in Triage (`CreateIssue` with `team: {key: "LOC"}` and `state: {type: "triage"}`; with no state the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml), its launch label and `relationships: [{isRelatedTo: <uuid>}]` pointing at the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
 - **a sweep batch's report**: a document on the `Backlog sweep` project (`CreateDocument` with `parent: {type: "Project", id}`), titled with the branch name. the coordinator posts one project update (`CreateProjectUpdate`) when the sweep ends.
 
 the MARVIN session (a `~/marvin-*` workspace) follows its own CLAUDE.md instead, so it may close, cancel, prioritize and assign LOC issues on its own judgment and report after. every other agent follows this section.
