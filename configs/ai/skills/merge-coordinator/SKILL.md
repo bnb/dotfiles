@@ -39,7 +39,8 @@ a PR that another open PR is based on can't go through `gh pr merge` ("Auto-merg
 - ask only when approval is the one thing left: base main, mergeable, and the head's CI green or still running with no failures. pending is fine, say so. red never is: a failure gets fixed first, by its owner or a fixer, because an ask on a red PR hands me work that isn't mine.
 - check the existing approval still counts under rule 2: on the current head, or (where the ruleset no longer dismisses stale reviews) followed only by clean main merges or screenshot-only commits. anything else after it needs a fresh approval.
 - a DIRTY, behind or stacked PR goes to its owner, not to me. re-approving it does nothing. check the owner session is alive before routing to it; if it's gone, the fix is the coordinator's to arrange, never "with its owner".
-- commands I'm to run (approval links, a secret, a dispatch) go to the Rex pane labelled `human`: `~/.claude/coordinator/human-run.sh 'cmd1' 'cmd2'` under Monitor types them one at a time. say in one line what's queued there. when the pane is missing, one `&&`-chained line is the fallback.
+- approvals I'm to give go through `~/.claude/coordinator/queue-approval.sh <owner/repo> <pr> <full head sha> '<why>'`. it pins the review to the checked commit (`gh api .../reviews -f event=APPROVE -f commit_id=<sha>`) and skips it once the head moves, and queues its own pane item, so run it directly, never through `human-run.sh`. never queue a bare `gh pr review --approve`.
+- other commands I'm to run (a secret, a dispatch) go to the Rex pane labelled `human`: `~/.claude/coordinator/human-run.sh 'cmd1' 'cmd2'` under Monitor types them one at a time. say in one line what's queued there. when the pane is missing, one `&&`-chained line is the fallback.
 - on GitHub I'm @bnb, never my name.
 
 ## when something isn't landing
