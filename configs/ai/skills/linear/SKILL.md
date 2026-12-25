@@ -5,7 +5,7 @@ description: How cutenode/localnetwork's work runs through Linear team LOC and w
 
 # linear
 
-localnetwork's issues live in the Localnetwork team (`LOC`) of the `localnetwork` Linear workspace, synced both ways with the issues in [cutenode/localnetwork](https://github.com/cutenode/localnetwork), which is public. the repo's [CONTRIBUTING.md](https://github.com/cutenode/localnetwork/blob/main/.github/CONTRIBUTING.md#issues-and-planning) has the workflow people follow. this adds what you do. use the Linear MCP tools: `SearchEntities` and `RetrieveEntities` to find and read, `ListIssues` for a team view, and `CreateIssue`, `UpdateIssue`, `PostComment`, `CreateDocument` and `CreateProjectUpdate` to write. most inputs take UUIDs, so look the id up first. LOC is `team: {key: "LOC"}` where a tool takes a key, and team id `26c9ea6e-192d-4d76-95e1-e89e5ddb3a8f` where it needs one.
+localnetwork's issues live in the Localnetwork team (`LOC`) of the `localnetwork` Linear workspace. some of them sync both ways with issues in [cutenode/localnetwork](https://github.com/cutenode/localnetwork), which is public. the repo's [CONTRIBUTING.md](https://github.com/cutenode/localnetwork/blob/main/.github/CONTRIBUTING.md#issues-and-planning) has the workflow people follow. this adds what you do. use the Linear MCP tools: `SearchEntities` and `RetrieveEntities` to find and read, `ListIssues` for a team view, and `CreateIssue`, `UpdateIssue`, `PostComment`, `CreateDocument` and `CreateProjectUpdate` to write. most inputs take UUIDs, so look the id up first. LOC is `team: {key: "LOC"}` where a tool takes a key, and team id `26c9ea6e-192d-4d76-95e1-e89e5ddb3a8f` where it needs one.
 
 ## issues first
 
@@ -36,7 +36,7 @@ priority is separate from the tag: the tag sets the broad order, and priority (U
 
 v10101a's issues get a tag like any other. the tag only sets our order, and v10101a picks their own work.
 
-where the tags live: the LOC label group `launch` (launch-blocking, launch-nice, post-launch), one label per issue. the label is the truth. Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) follows the launch-blocking label, except the v0.1.0 release issues, which stay in the [locallibrary v0.1.0 project](https://linear.app/localnetwork/project/locallibrary-v010-3b6ee2a55ce4). like other labels, these sync to the GitHub issue.
+where the tags live: the LOC label group `launch` (launch-blocking, launch-nice, post-launch), one label per issue. the label is the truth. Linear's [Launch project](https://linear.app/localnetwork/project/launch-de5c710c85e8) holds every launch-blocking issue and nothing else, each in one of its milestones. post-launch issues may sit in a stream project instead. like other labels, these sync to the GitHub issue.
 
 work in progress:
 
@@ -60,8 +60,8 @@ don't set In Progress, In Review or Done by hand: the linked pull request or `bn
 
 - **findings on an issue you worked on**: a new top-level comment (`PostComment` with `target: {type: "Issue", id}`; a `Comment` target replies in that thread instead). it stays in Linear. never reply in the thread whose first comment is from "GitHub" ("This comment thread is synced to a corresponding GitHub issue"): replies there are posted on the GitHub issue. I copy over what should be public.
 - **an issue for work you're starting**, as in issues first above: a new issue with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml) plus its launch label.
-- **a problem you found that isn't your task**: a new issue in Triage (`CreateIssue` with `team: {key: "LOC"}` and `state: {type: "triage"}`; with no state the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml), its launch label and `relationships: [{isRelatedTo: <uuid>}]` pointing at the issue you were on. a new LOC issue syncs to GitHub, so it follows the rules above.
-- **a sweep batch's report**: a document on the `Backlog sweep` project (`CreateDocument` with `parent: {type: "Project", id}`), titled with the branch name. the coordinator posts one project update (`CreateProjectUpdate`) when the sweep ends.
+- **a problem you found that isn't your task**: a new issue in Triage (`CreateIssue` with `team: {key: "LOC"}` and `state: {type: "triage"}`; with no state the team files it in Backlog) with labels from [labels.yml](https://github.com/cutenode/localnetwork/blob/main/.github/labels.yml), its launch label and `relationships: [{isRelatedTo: <uuid>}]` pointing at the issue you were on. most issues filed in Linear don't sync to GitHub, so check `syncedWith` on each one, and write every issue as if it's public anyway, since sync can change.
+- **a sweep batch's report**: a document on the project its issues are in (`CreateDocument` with `parent: {type: "Project", id}`), titled with the branch name. the coordinator posts one project update (`CreateProjectUpdate`) when the sweep ends.
 
 the MARVIN session (a `~/marvin-*` workspace) follows its own CLAUDE.md instead, so it may close, cancel, prioritize and assign LOC issues on its own judgment and report after. every other agent follows this section.
 
